@@ -2,7 +2,11 @@ package br.edu.ufpel.mapacultural.Service;
 
 import br.edu.ufpel.mapacultural.Config.EmailJaCadastradoException;
 import br.edu.ufpel.mapacultural.Model.UsuarioRegistrado;
+import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
+import br.edu.ufpel.mapacultural.Repository.OrganizadorRepository;
 import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
+import br.edu.ufpel.mapacultural.dto.LoginDTO;
+import br.edu.ufpel.mapacultural.dto.LoginRespostaDTO;
 import br.edu.ufpel.mapacultural.dto.UsuarioCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.UsuarioDTO;
 import org.springframework.http.HttpStatus;
@@ -11,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,12 +23,20 @@ import java.util.Optional;
 public class UsuarioService {
 
     private final UsuarioRepository         repository;
+    private final ArtistaRepository         artistaRepository;
+    private final OrganizadorRepository     organizadorRepository;
     private final PasswordEncoder           passwordEncoder;
+    private final ArtistaService artistaService;
+    private final OrganizadorService organizadorService;
 
-    public UsuarioService( UsuarioRepository repository, PasswordEncoder passwordEncoder )
+    public UsuarioService(UsuarioRepository repository, ArtistaRepository artistaRepository, OrganizadorRepository organizadorRepository, PasswordEncoder passwordEncoder, ArtistaService artistaService, OrganizadorService organizadorService)
     {
         this.repository = repository;
+        this.artistaRepository = artistaRepository;
+        this.organizadorRepository = organizadorRepository;
         this.passwordEncoder = passwordEncoder;
+        this.artistaService = artistaService;
+        this.organizadorService = organizadorService;
     }
 
 
