@@ -62,9 +62,19 @@ function MapaCultural() {
                             ]}
                         >
                             <Popup>
-                                <strong>{evento.nome}</strong>
-                                <br />
-                                {evento.descricao}
+                                <div style={{ minWidth: '180px' }}>
+                                    <strong>{evento.nome}</strong>
+
+                                    <p style={{ margin: '8px 0 4px' }}>
+                                        <strong>Data:</strong>{' '}
+                                        {evento.data_evento ? new Date(`${evento.data_evento}T00:00:00`).toLocaleDateString('pt-BR') : 'Não informada'}
+                                    </p>
+
+                                    <p style={{ margin: '4px 0' }}>
+                                    <strong>Endereço:</strong>{' '}
+                                    {evento.local_endereco || 'Não informado'}
+                                    </p>
+                                </div>
                             </Popup>
                         </Marker>
                     ))}

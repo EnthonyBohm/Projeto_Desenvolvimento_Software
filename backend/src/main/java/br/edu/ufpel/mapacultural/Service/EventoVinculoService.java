@@ -1,5 +1,12 @@
 package br.edu.ufpel.mapacultural.Service;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import br.edu.ufpel.mapacultural.Model.Artista;
 import br.edu.ufpel.mapacultural.Model.Evento;
 import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
@@ -7,12 +14,6 @@ import br.edu.ufpel.mapacultural.Repository.EventoRepository;
 import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import br.edu.ufpel.mapacultural.dto.UsuarioDTO;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 public class EventoVinculoService {
@@ -60,7 +61,7 @@ public class EventoVinculoService {
         buscarEvento(eventoId);
         return artistaRepository.buscarPorEvento(eventoId)
                 .stream()
-                .map(artistaService::convertoToDTO)
+                .map(artistaService::converterParaDTO)
                 .toList();
     }
 

@@ -1,36 +1,43 @@
 package br.edu.ufpel.mapacultural.Service;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import br.edu.ufpel.mapacultural.Config.EmailJaCadastradoException;
 import br.edu.ufpel.mapacultural.Model.Artista;
 import br.edu.ufpel.mapacultural.Model.UsuarioRegistrado;
 import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
 import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
 import br.edu.ufpel.mapacultural.dto.ArtistaCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ArtistaService {
 
     private final ArtistaRepository artistaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public ArtistaService(ArtistaRepository repository, ArtistaRepository artistaRepository, UsuarioRepository usuarioRepository) {
+    public ArtistaService( ArtistaRepository artistaRepository, UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.artistaRepository = artistaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public ArtistaDTO convertoToDTO(Artista artista){
+    public ArtistaDTO converterParaDTO(Artista artista) {
+        UsuarioRegistrado usuario = artista.getUsuario();
+
         return new ArtistaDTO(
-                artista.getUsuario().getUsuarioId(),
-                artista.getUsuario().getEmail(),
-                artista.getUsuario().getNome(),
-                artista.getUsuario().getSobrenome(),
+                artista.getUsuario_id(),
+                usuario.getNome(),
+                usuario.getEmail(),
                 artista.getTipo_arte(),
                 artista.getSub_genero(),
                 artista.getDescricao()
@@ -39,54 +46,50 @@ public class ArtistaService {
 
 //========================= GET ========================
     @Transactional(readOnly = true)
-    public List<ArtistaDTO> listarTodos()
-    {
+    public List<ArtistaDTO> listarTodos() {
         return artistaRepository.findAll()
                 .stream()
-                .map(this::convertoToDTO)
+                .map(this::converterParaDTO)
                 .toList();
     }
+
     @Transactional(readOnly = true)
-    public Optional<ArtistaDTO> buscarPorId(Integer id)
-    {
+    public Optional<ArtistaDTO> buscarPorId(Integer id) {
         return artistaRepository.findById(id)
-                .map(this::convertoToDTO);
+                .map(this::converterParaDTO);
     }
 
 //========================= POST ========================
     @Transactional
-    public ArtistaDTO cadastrar (ArtistaCadastroDTO dto)
-    {
-        UsuarioRegistrado usuario = usuarioRepository
-                .findById(dto.usuario_id())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+    public ArtistaDTO cadastrar(ArtistaCadastroDTO dto) {
 
-        if (artistaRepository.existsById(dto.usuario_id()))
-        {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este usuário já é um Artista");
+        if (usuarioRepository.existsByEmail(dto.email())) {
+            throw new EmailJaCadastradoException(
+                    "Esse email já existe"
+            );
         }
 
+        UsuarioRegistrado usuario = new UsuarioRegistrado();
+
+        usuario.setEmail(dto.email());
+        usuario.setNome(dto.nome_artistico());
+
+        String senhaAleatoria = UUID.randomUUID().toString();
+        usuario.setSenhaHash(passwordEncoder.encode(senhaAleatoria));
+
+        UsuarioRegistrado usuarioSalvo =
+                usuarioRepository.save(usuario);
+
         Artista artista = new Artista();
-        artista.setUsuario(usuario);
+        artista.setUsuario(usuarioSalvo);
         artista.setTipo_arte(dto.tipo_arte());
         artista.setSub_genero(dto.sub_genero());
         artista.setDescricao(dto.descricao());
 
-        Artista artista_salvo = artistaRepository.save(artista);
+        Artista artistaSalvo = artistaRepository.save(artista);
 
-        return new ArtistaDTO (
-                artista_salvo.getUsuario_id(),
-                usuario.getEmail(),
-                usuario.getNome(),
-                usuario.getSobrenome(),
-                artista_salvo.getTipo_arte(),
-                artista_salvo.getSub_genero(),
-                artista_salvo.getDescricao()
-        );
-
+        return converterParaDTO(artistaSalvo);
     }
-
-
 
 //========================= DELETE ========================
     @Transactional

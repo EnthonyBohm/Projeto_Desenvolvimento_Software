@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -27,5 +29,8 @@ public class Evento {
     @ManyToOne
     @JoinColumn(name = "organizador_id")
     private Organizador organizador;
+
+    @ManyToMany(mappedBy = "eventosParticipados")
+    private Set<Artista> artistas = new HashSet<>();
 
 }

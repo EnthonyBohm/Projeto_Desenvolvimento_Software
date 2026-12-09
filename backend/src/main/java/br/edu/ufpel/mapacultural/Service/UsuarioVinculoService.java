@@ -1,5 +1,14 @@
 package br.edu.ufpel.mapacultural.Service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import br.edu.ufpel.mapacultural.Model.Artista;
 import br.edu.ufpel.mapacultural.Model.Evento;
 import br.edu.ufpel.mapacultural.Model.Local;
@@ -10,14 +19,6 @@ import br.edu.ufpel.mapacultural.Repository.LocalRepository;
 import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import br.edu.ufpel.mapacultural.dto.EventoDTO;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class UsuarioVinculoService {
@@ -98,7 +99,7 @@ public class UsuarioVinculoService {
     public List<ArtistaDTO> listarArtistasSeguidos(Integer usuarioId) {
         return buscarUsuario(usuarioId).getArtistasSeguidos()
                 .stream()
-                .map(artistaService::convertoToDTO)
+                .map(artistaService::converterParaDTO)
                 .toList();
     }
 

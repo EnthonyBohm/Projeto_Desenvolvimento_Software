@@ -1,22 +1,24 @@
 package br.edu.ufpel.mapacultural.Controller;
 
 
-import br.edu.ufpel.mapacultural.Model.Artista;
-import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
-import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
 import br.edu.ufpel.mapacultural.Service.ArtistaService;
 import br.edu.ufpel.mapacultural.dto.ArtistaCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
-import br.edu.ufpel.mapacultural.dto.OrganizadorDTO;
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.net.URI;
-import java.util.List;
-import java.util.Optional;
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
@@ -51,8 +53,7 @@ public class ArtistaController {
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(artista.usuario_id())
-                .toUri();
+.buildAndExpand(artista.artista_id())                .toUri();
         return ResponseEntity.created(location).body(artista);
     }
 

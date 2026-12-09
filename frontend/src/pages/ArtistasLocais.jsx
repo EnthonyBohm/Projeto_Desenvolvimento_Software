@@ -22,12 +22,20 @@ function ArtistasLocais() {
                 <h2>Artistas Cadastrados</h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {artistas.map((artista) => (
-                        <div key={artista.id} style={{ backgroundColor: 'white', padding: '15px', borderRadius: '10px' }}>
+                        <div
+                            key={artista.artista_id}
+                            style={{
+                                backgroundColor: 'white',
+                                padding: '15px',
+                                borderRadius: '10px'
+                            }}
+                        >
                             <h3 style={{ margin: '0 0 5px 0', color: '#1F3318' }}>
-                                {artista.nomeArtistico || artista.nome}
+                                {artista.nome_artistico || artista.nome}
                             </h3>
-                            {artista.generoMusical && <p style={{ margin: 0 }}><strong>Género/Área:</strong> {artista.generoMusical}</p>}
-                            {artista.biografia && <p style={{ margin: '5px 0 0 0', fontSize: '14px' }}>{artista.biografia}</p>}
+                            {artista.tipo_arte && <p style={{ margin: 0 }}><strong>Área artística:</strong> {artista.tipo_arte}</p>}
+                            {artista.sub_genero && <p style={{ margin: '5px 0 0 0' }}><strong>Subgênero:</strong> {artista.sub_genero}</p>}
+                            {artista.descricao && <p style={{ margin: '5px 0 0 0', fontSize: '14px' }}>{artista.descricao}</p>}
                         </div>
                     ))}
                 </div>

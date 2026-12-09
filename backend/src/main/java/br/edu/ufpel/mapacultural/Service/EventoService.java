@@ -1,6 +1,14 @@
 package br.edu.ufpel.mapacultural.Service;
 
 
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import br.edu.ufpel.mapacultural.Model.Evento;
 import br.edu.ufpel.mapacultural.Model.Local;
 import br.edu.ufpel.mapacultural.Model.Organizador;
@@ -9,13 +17,6 @@ import br.edu.ufpel.mapacultural.Repository.LocalRepository;
 import br.edu.ufpel.mapacultural.Repository.OrganizadorRepository;
 import br.edu.ufpel.mapacultural.dto.EventoCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.EventoDTO;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class EventoService {
@@ -106,7 +107,7 @@ public class EventoService {
 
         Evento evento_salvo = eventoRepository.save(evento);
 
-        return convertToDTO(evento);
+        return convertToDTO(evento_salvo);
     }
 
 //========================= DELETE ========================
