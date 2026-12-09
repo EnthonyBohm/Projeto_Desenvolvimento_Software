@@ -5,11 +5,11 @@ import br.edu.ufpel.mapacultural.Service.UsuarioVinculoService;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import br.edu.ufpel.mapacultural.dto.EventoDTO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioVinculoController {
@@ -27,6 +27,7 @@ public class UsuarioVinculoController {
     }
 
     @PostMapping("/{id}/eventos/{eventoId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> confirmarPresenca(@PathVariable("id") Integer id,
                                                   @PathVariable("eventoId") Integer eventoId) {
         service.confirmarPresenca(id, eventoId);
@@ -34,6 +35,7 @@ public class UsuarioVinculoController {
     }
 
     @DeleteMapping("/{id}/eventos/{eventoId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> cancelarPresenca(@PathVariable("id") Integer id,
                                                  @PathVariable("eventoId") Integer eventoId) {
         service.cancelarPresenca(id, eventoId);
@@ -47,6 +49,7 @@ public class UsuarioVinculoController {
     }
 
     @PostMapping("/{id}/artistas/{artistaId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> seguirArtista(@PathVariable("id") Integer id,
                                               @PathVariable("artistaId") Integer artistaId) {
         service.seguirArtista(id, artistaId);
@@ -54,6 +57,7 @@ public class UsuarioVinculoController {
     }
 
     @DeleteMapping("/{id}/artistas/{artistaId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> deixarDeSeguirArtista(@PathVariable("id") Integer id,
                                                       @PathVariable("artistaId") Integer artistaId) {
         service.deixarDeSeguirArtista(id, artistaId);
@@ -67,6 +71,7 @@ public class UsuarioVinculoController {
     }
 
     @PostMapping("/{id}/locais/{localId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> seguirLocal(@PathVariable("id") Integer id,
                                             @PathVariable("localId") Integer localId) {
         service.seguirLocal(id, localId);
@@ -74,6 +79,7 @@ public class UsuarioVinculoController {
     }
 
     @DeleteMapping("/{id}/locais/{localId}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> deixarDeSeguirLocal(@PathVariable("id") Integer id,
                                                     @PathVariable("localId") Integer localId) {
         service.deixarDeSeguirLocal(id, localId);

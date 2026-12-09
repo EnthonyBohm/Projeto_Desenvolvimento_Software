@@ -3,11 +3,13 @@ package br.edu.ufpel.mapacultural.Controller;
 
 import br.edu.ufpel.mapacultural.Model.Organizador;
 import br.edu.ufpel.mapacultural.Repository.OrganizadorRepository;
+import br.edu.ufpel.mapacultural.Service.AuthorizationService;
 import br.edu.ufpel.mapacultural.Service.OrganizadorService;
 import br.edu.ufpel.mapacultural.dto.OrganizadorCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.OrganizadorDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -20,9 +22,11 @@ import java.util.List;
 public class OrganizadorController {
 
     private final OrganizadorService service;
+    private final AuthorizationService authz;
 
-    public OrganizadorController(OrganizadorService service) {
+    public OrganizadorController(OrganizadorService service, AuthorizationService authz) {
         this.service = service;
+        this.authz = authz;
     }
 
 
@@ -40,6 +44,7 @@ public class OrganizadorController {
 
 //==========================    POST     ========================
     @PostMapping
+    @PreAuthorize("@authz.isSelf(authentication, #dto.usuario_id())")
     public ResponseEntity<OrganizadorDTO> cadastrar(@Valid @RequestBody OrganizadorCadastroDTO dto)
     {
         OrganizadorDTO organizador = service.cadastrar(dto);
@@ -56,6 +61,7 @@ public class OrganizadorController {
 
 //========================= DELETE ========================================
     @DeleteMapping("/{id}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> excluir (@PathVariable("id") Integer id)
     {
         service.excluir(id);

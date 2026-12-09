@@ -8,13 +8,13 @@ import br.edu.ufpel.mapacultural.dto.EventoDTO;
 import br.edu.ufpel.mapacultural.dto.LocalCadastroDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/locais")
 public class LocalController {
@@ -53,6 +53,7 @@ public class LocalController {
 
 //===========================       POST       ========================
     @PostMapping
+    @PreAuthorize("hasRole('ORGANIZADOR')")
     public ResponseEntity<Local> cadastrar (@Valid @RequestBody LocalCadastroDTO dto)
     {
         Local local = service.cadastrar(dto);
@@ -67,6 +68,7 @@ public class LocalController {
 
 //========================= DELETE ========================================
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ORGANIZADOR')")
     public ResponseEntity<Void> excluir (@PathVariable("id") Integer id)
     {
         service.excluir(id);

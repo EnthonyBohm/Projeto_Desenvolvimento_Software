@@ -6,13 +6,13 @@ import br.edu.ufpel.mapacultural.Service.EventoService;
 import br.edu.ufpel.mapacultural.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping ("/eventos")
 public class EventoController {
@@ -37,6 +37,7 @@ public class EventoController {
 
 //======================    POST     ========================
     @PostMapping
+    @PreAuthorize("hasRole('ORGANIZADOR') and @authz.isSelf(authentication, #dto.organizadorId())")
     public ResponseEntity<EventoDTO> cadastrar (@Valid @RequestBody EventoCadastroDTO dto)
     {
         EventoDTO evento = service.cadastrar(dto);
@@ -51,6 +52,7 @@ public class EventoController {
 
 //========================= DELETE ========================================
     @DeleteMapping("/{id}")
+    @PreAuthorize("@authz.isOrganizadorDoEvento(authentication, #id)")
     public ResponseEntity<Void> excluir (@PathVariable("id") Integer id)
     {
         service.excluir(id);

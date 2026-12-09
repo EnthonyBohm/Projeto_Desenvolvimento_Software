@@ -4,11 +4,11 @@ import br.edu.ufpel.mapacultural.Service.EventoVinculoService;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import br.edu.ufpel.mapacultural.dto.UsuarioDTO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/eventos")
 public class EventoVinculoController {
@@ -32,6 +32,7 @@ public class EventoVinculoController {
     }
 
     @PostMapping("/{id}/artistas/{artistaId}")
+    @PreAuthorize("@authz.isOrganizadorDoEvento(authentication, #id)")
     public ResponseEntity<Void> vincularArtista(@PathVariable("id") Integer id,
                                                 @PathVariable("artistaId") Integer artistaId) {
         service.vincularArtista(id, artistaId);
@@ -39,6 +40,7 @@ public class EventoVinculoController {
     }
 
     @DeleteMapping("/{id}/artistas/{artistaId}")
+    @PreAuthorize("@authz.isOrganizadorDoEvento(authentication, #id)")
     public ResponseEntity<Void> desvincularArtista(@PathVariable("id") Integer id,
                                                    @PathVariable("artistaId") Integer artistaId) {
         service.desvincularArtista(id, artistaId);

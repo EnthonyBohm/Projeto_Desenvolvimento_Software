@@ -7,13 +7,13 @@ import br.edu.ufpel.mapacultural.dto.UsuarioCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.UsuarioDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioController {
@@ -30,6 +30,7 @@ public class UsuarioController {
     {
         return service.listarTodos();
     }
+
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO> buscarPorId(@PathVariable("id") Integer id)
     {
@@ -54,6 +55,7 @@ public class UsuarioController {
 
     //=======================    DELETE     ========================
     @DeleteMapping("/{id}")
+    @PreAuthorize("@authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> excluir(@PathVariable("id") Integer id)
     {
         service.excluir(id);

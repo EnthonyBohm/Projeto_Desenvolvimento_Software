@@ -11,6 +11,7 @@ import br.edu.ufpel.mapacultural.dto.OrganizadorDTO;
 import jakarta.validation.Valid;
 import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -18,7 +19,6 @@ import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/artistas")
 public class ArtistaController {
@@ -44,6 +44,7 @@ public class ArtistaController {
 
 //========================   POST   ========================
     @PostMapping
+    @PreAuthorize("hasRole('ORGANIZADOR') or @authz.isSelf(authentication, #dto.usuario_id())")
     public ResponseEntity<ArtistaDTO> cadastrar (@Valid @RequestBody ArtistaCadastroDTO dto)
     {
         ArtistaDTO artista = service.cadastrar(dto);
@@ -58,6 +59,7 @@ public class ArtistaController {
 
 //========================   DELETE   ========================
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ORGANIZADOR') or @authz.isSelf(authentication, #id)")
     public ResponseEntity<Void> excluir(@PathVariable("id") Integer id)
     {
         service.excluir(id);
