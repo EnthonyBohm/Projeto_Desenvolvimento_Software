@@ -27,15 +27,8 @@ public class AuthController {
 
 //====================== POST ==============================
     @PostMapping("/login")
-    public ResponseEntity<LoginRespostaDTO> logar (@Valid @RequestBody LoginDTO dto)
+    public ResponseEntity<LoginRespostaDTO> login(@Valid @RequestBody LoginDTO dto)
     {
-        LoginRespostaDTO resposta = authService.autenticar(dto.email(), dto.senha());
-
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(resposta.user_id())
-                .toUri();
-        return ResponseEntity.created(location).body(resposta);
+        return ResponseEntity.ok(authService.autenticar(dto));
     }
 }
