@@ -3,6 +3,7 @@ package br.edu.ufpel.mapacultural.Service;
 
 import java.util.Optional;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -42,11 +43,14 @@ public class GeocodingService {
         Double latitude = Double.parseDouble(resultados[0].lat());
         Double longitude = Double.parseDouble(resultados[0].lon());
 
-        return Optional.of(new Coordinates(latitude, longitude));
+        return Optional.of(new Coordinates(latitude, longitude, resultados[0].displayName()));
     }
 
-    public record Coordinates(Double latitude, Double longitude) {}
+    public record Coordinates(Double latitude, Double longitude, String endereçoEncontrado) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    private record GeocodingResult(String lat, String lon) {}
+    private record GeocodingResult(
+            String lat,
+            String lon,
+            @JsonProperty("display_name") String displayName) {}
 }

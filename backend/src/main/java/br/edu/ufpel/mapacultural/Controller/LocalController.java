@@ -3,28 +3,33 @@ package br.edu.ufpel.mapacultural.Controller;
 
 import br.edu.ufpel.mapacultural.Model.Local;
 import br.edu.ufpel.mapacultural.Service.EventoService;
+import br.edu.ufpel.mapacultural.Service.GeocodingService;
 import br.edu.ufpel.mapacultural.Service.LocalService;
 import br.edu.ufpel.mapacultural.dto.EventoDTO;
 import br.edu.ufpel.mapacultural.dto.LocalCadastroDTO;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/locais")
 public class LocalController {
 
     private final LocalService service;
     private final EventoService eventoService;
+    private final GeocodingService geocodingService;
 
-    public LocalController(LocalService service, EventoService eventoService) {
+    public LocalController(LocalService service, EventoService eventoService, GeocodingService geocodingService) {
         this.service = service;
         this.eventoService = eventoService;
+        this.geocodingService = geocodingService;
     }
 
     //===========================       GET       ========================
@@ -32,6 +37,25 @@ public class LocalController {
     public List<Local> listarTodos() {
         return service.listarTodos();
     }
+
+    @GetMapping("/geocodificar")
+    public ResponseEntity<?> geocodificar(@RequestParam("endereco") String endereco)
+    {
+        if (endereco == null || endereco.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("erro", "Informe um endereço"));
+        }
+
+        try {
+            return geocodingService.buscarCoordenadas(endereco)
+                    .<ResponseEntity<?>>map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(Map.of("erro", "Endereço não encontrado")));
+        } catch (RestClientException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("erro", "Serviço de mapas indisponível no momento"));
+        }
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Local> buscarPorId(@PathVariable("id") Integer id)
     {

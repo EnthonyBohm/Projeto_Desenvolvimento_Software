@@ -112,6 +112,8 @@ function LocalDetalhe() {
         );
     }
 
+    const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
+
     const temCoordenadas =
         local.latitude != null &&
         local.longitude != null &&
@@ -184,7 +186,26 @@ function LocalDetalhe() {
 
             {/* Eventos neste local */}
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
-                <h3 style={{ marginTop: 0, color: '#1F3318' }}>Eventos neste local</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                    <h3 style={{ margin: 0, color: '#1F3318' }}>Eventos neste local</h3>
+
+                    {/* Só organizadores veem o botão de cadastrar evento neste local */}
+                    {ehOrganizador && (
+                        <Link
+                            to={`/locais/${id}/novo-evento`}
+                            style={{
+                                backgroundColor: '#8F9C3B',
+                                color: 'white',
+                                textDecoration: 'none',
+                                padding: '8px 14px',
+                                borderRadius: '6px',
+                                fontWeight: 'bold',
+                            }}
+                        >
+                            + Adicionar Evento
+                        </Link>
+                    )}
+                </div>
 
                 {eventosOrdenados.length === 0 && <p style={{ color: '#555' }}>Nenhum evento cadastrado neste local.</p>}
 

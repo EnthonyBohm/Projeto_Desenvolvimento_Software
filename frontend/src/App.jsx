@@ -4,17 +4,15 @@ import Eventos from './pages/Eventos';
 import './App.css';
 import MapaCultural from './pages/MapaCultural';
 import NovoRegistro from './pages/NovoRegistro';
+import ArtistasLocais from './pages/ArtistasLocais';
 import NovoArtista from './pages/NovoArtista';
 import NovoLocal from './pages/NovoLocal';
 import Login from './pages/Login';
 import CadastroUsuario from './pages/CadastroUsuario';
-import { obterSessao, limparSessao } from './services/auth';
 import EventoDetalhe from './pages/EventoDetalhe';
 import LocalDetalhe from './pages/LocalDetalhe';
-import ArtistaDetalhe from './pages/ArtistaDetalhe.jsx';
-
-
-
+import ArtistaDetalhe from './pages/ArtistaDetalhe';
+import { obterSessao, limparSessao } from './services/auth';
 
 function formatarPerfil(roles = []) {
     if (roles.includes('ROLE_ORGANIZADOR')) return 'Organizador';
@@ -39,7 +37,6 @@ function App() {
     return (
         <BrowserRouter>
             {/* Barra de Navegação */}
-
             <nav
                 style={{
                     padding: '20px',
@@ -52,12 +49,9 @@ function App() {
                 }}
             >
                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <nav style={{ padding: '20px', backgroundColor: '#8F9C3B', display: 'flex', gap: '20px' }}>
                     <Link to="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Mapa Cultural</Link>
                     <Link to="/Eventos" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Eventos</Link>
                     <Link to="/artistas-locais" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Artistas & Locais</Link>
-                    <Link to="/cadastro" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Novo Registro</Link>
-            </nav>
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
@@ -100,7 +94,6 @@ function App() {
                         </>
                     )}
                 </div>
-
             </nav>
 
             {/* Gestor de Páginas */}
@@ -108,14 +101,17 @@ function App() {
                 <Routes>
                     <Route path="/" element={<MapaCultural />} />
                     <Route path="/Eventos" element={<Eventos />} />
-                    <Route path="/eventos/:id" element={<EventoDetalhe />} />
-                    <Route path="/cadastro" element={<NovoRegistro />} />
+                    <Route path="/artistas-locais" element={<ArtistasLocais />} />
                     <Route path="/cadastro-artista" element={<NovoArtista />} />
                     <Route path="/cadastro-local" element={<NovoLocal />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/cadastro-usuario" element={<CadastroUsuario />} />
+
+                    {/* Páginas de detalhe (o :id vem da URL e é lido com useParams) */}
                     <Route path="/eventos/:id" element={<EventoDetalhe />} />
                     <Route path="/locais/:id" element={<LocalDetalhe />} />
+                    {/* Novo evento: aberto a partir da página do local (só organizador) */}
+                    <Route path="/locais/:id/novo-evento" element={<NovoRegistro />} />
                     <Route path="/artistas/:id" element={<ArtistaDetalhe />} />
                 </Routes>
             </div>
