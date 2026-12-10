@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { api } from './services/api'
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import Eventos from './pages/Eventos';
 import './App.css';
@@ -29,18 +30,29 @@ function RotaOrganizador({ sessao, children }) {
  
 function App() {
     const [sessao, setSessao] = useState(() => obterSessao());
- 
+    const [nomeUsuario, setNomeUsuario] = useState('');
+    
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
         window.addEventListener('auth-change', atualizarSessao);
         window.addEventListener('storage', atualizarSessao);
- 
+        
         return () => {
             window.removeEventListener('auth-change', atualizarSessao);
             window.removeEventListener('storage', atualizarSessao);
         };
     }, []);
- 
+
+    useEffect(() => {
+        if (!sessao?.userId) {
+            setNomeUsuario('');
+            return;
+        }
+        api.get(`/usuarios/${sessao.userId}`)
+            .then((res) => setNomeUsuario(res.data.nome))
+            .catch(() => setNomeUsuario(''));
+        }, [sessao?.userId]);
+    
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
  
     return (
@@ -73,7 +85,10 @@ function App() {
                     {sessao ? (
                         <>
                             <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
-                                {formatarPerfil(sessao.roles)} #{sessao.userId}
+                                Olá {formatarPerfil(sessao.roles)} {nomeUsuario}
+                            </span>
+                            <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
+                                
                             </span>
                             <button
                                 onClick={limparSessao}

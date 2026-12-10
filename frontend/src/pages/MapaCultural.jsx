@@ -50,7 +50,6 @@ function MapaCultural() {
         }, {})
     );
  
-    const posicoes = grupos.map((g) => g.posicao);
     const eventosSemCoordenadas = eventos.length - eventosComCoordenadas.length;
  
     return (
