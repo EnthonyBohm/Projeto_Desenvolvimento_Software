@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { api } from './services/api'
+import { api } from './services/api';
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import Eventos from './pages/Eventos';
 import './App.css';
@@ -13,30 +13,31 @@ import CadastroUsuario from './pages/CadastroUsuario';
 import EventoDetalhe from './pages/EventoDetalhe';
 import LocalDetalhe from './pages/LocalDetalhe';
 import ArtistaDetalhe from './pages/ArtistaDetalhe';
+import PresencasConfirmadas from './pages/PresencasConfirmadas';
+import ArtistasSeguidos from './pages/ArtistasSeguidos';
+import LocaisSeguidos from './pages/LocaisSeguidos';
 import { obterSessao, limparSessao } from './services/auth';
- 
+
 function formatarPerfil(roles = []) {
     if (roles.includes('ROLE_ORGANIZADOR')) return 'Organizador';
     if (roles.includes('ROLE_ARTISTA')) return 'Artista';
     return 'Usuário';
 }
- 
-// Protege uma rota: só renderiza a página se o usuário logado for organizador.
-// Quem não é organizador e digita a URL na mão é mandado para o mapa.
+
 function RotaOrganizador({ sessao, children }) {
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
     return ehOrganizador ? children : <Navigate to="/" replace />;
 }
- 
+
 function App() {
     const [sessao, setSessao] = useState(() => obterSessao());
     const [nomeUsuario, setNomeUsuario] = useState('');
-    
+
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
         window.addEventListener('auth-change', atualizarSessao);
         window.addEventListener('storage', atualizarSessao);
-        
+
         return () => {
             window.removeEventListener('auth-change', atualizarSessao);
             window.removeEventListener('storage', atualizarSessao);
@@ -51,10 +52,10 @@ function App() {
         api.get(`/usuarios/${sessao.userId}`)
             .then((res) => setNomeUsuario(res.data.nome))
             .catch(() => setNomeUsuario(''));
-        }, [sessao?.userId]);
-    
+    }, [sessao?.userId]);
+
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
- 
+
     return (
         <BrowserRouter>
             {/* Barra de Navegação */}
@@ -71,24 +72,36 @@ function App() {
             >
                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <Link to="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Mapa Cultural</Link>
- 
+
+                    {/* Links de usuário autenticado (usuário comum e organizador) */}
+                    {sessao && (
+                        <>
+                            <Link to="/presencas-confirmadas" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>
+                                Presenças Confirmadas
+                            </Link>
+                            <Link to="/artistas-seguidos" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>
+                                Artistas Seguidos
+                            </Link>
+                            <Link to="/locais-seguidos" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>
+                                Locais Seguidos
+                            </Link>
+                        </>
+                    )}
+
                     {/* Só organizadores veem estes links no menu */}
                     {ehOrganizador && (
                         <>
                             <Link to="/Eventos" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Eventos</Link>
-                            <Link to="/artistas-locais" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Artistas & Locais</Link>
+                            <Link to="/artistas-locais" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Gestão</Link>
                         </>
                     )}
                 </div>
- 
+
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                     {sessao ? (
                         <>
                             <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
                                 Olá {formatarPerfil(sessao.roles)} {nomeUsuario}
-                            </span>
-                            <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
-                                
                             </span>
                             <button
                                 onClick={limparSessao}
@@ -125,31 +138,33 @@ function App() {
                     )}
                 </div>
             </nav>
- 
+
             {/* Gestor de Páginas */}
             <div style={{ padding: '20px' }}>
                 <Routes>
                     <Route path="/" element={<MapaCultural />} />
-                    {/* Rotas só para organizador: esconder o link não basta, porque dá para digitar a URL */}
+                    <Route path="/presencas-confirmadas" element={<PresencasConfirmadas />} />
+                    <Route path="/artistas-seguidos" element={<ArtistasSeguidos />} />
+                    <Route path="/locais-seguidos" element={<LocaisSeguidos />} />
+
+                    {/* Rotas só para organizador */}
                     <Route path="/Eventos" element={<RotaOrganizador sessao={sessao}><Eventos /></RotaOrganizador>} />
                     <Route path="/artistas-locais" element={<RotaOrganizador sessao={sessao}><ArtistasLocais /></RotaOrganizador>} />
-                    {/* Cadastros: sem link no menu, abertos pelos botões da página Artistas & Locais */}
                     <Route path="/cadastro-artista" element={<RotaOrganizador sessao={sessao}><NovoArtista /></RotaOrganizador>} />
                     <Route path="/cadastro-local" element={<RotaOrganizador sessao={sessao}><NovoLocal /></RotaOrganizador>} />
+                    <Route path="/locais/:id/novo-evento" element={<RotaOrganizador sessao={sessao}><NovoRegistro /></RotaOrganizador>} />
+
                     <Route path="/login" element={<Login />} />
                     <Route path="/cadastro-usuario" element={<CadastroUsuario />} />
- 
-                    {/* Páginas de detalhe (o :id vem da URL e é lido com useParams) */}
+
+                    {/* Páginas de detalhe */}
                     <Route path="/eventos/:id" element={<EventoDetalhe />} />
                     <Route path="/locais/:id" element={<LocalDetalhe />} />
-                    {/* Novo evento: aberto a partir da página do local (só organizador) */}
-                    <Route path="/locais/:id/novo-evento" element={<NovoRegistro />} />
                     <Route path="/artistas/:id" element={<ArtistaDetalhe />} />
                 </Routes>
             </div>
         </BrowserRouter>
     );
 }
- 
+
 export default App;
- 
