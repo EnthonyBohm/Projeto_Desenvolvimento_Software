@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 
 function ArtistasLocais() {
@@ -19,7 +20,21 @@ function ArtistasLocais() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '25px' }}>
             {/* Coluna de Artistas */}
             <div>
-                <h2>Artistas Cadastrados</h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <h2 style={{ margin: 0 }}>Artistas Cadastrados</h2>
+                    <Link to="/cadastro-artista" style={{
+                        display: 'inline-block',
+                        backgroundColor: '#8F9C3B',
+                        color: 'white',
+                        textDecoration: 'none',
+                        fontWeight: 'bold',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        fontSize: '14px'
+                    }}>
+                        + Cadastrar Artista
+                    </Link>
+                </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {artistas.map((artista) => (
                         <div
@@ -43,7 +58,21 @@ function ArtistasLocais() {
 
             {/* Coluna de Locais */}
             <div>
-                <h2>Locais Culturais</h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <h2 style={{ margin: 0 }}>Locais Culturais</h2>
+                    <Link to="/cadastro-local" style={{
+                        display: 'inline-block',
+                        backgroundColor: '#8F9C3B',
+                        color: 'white',
+                        textDecoration: 'none',
+                        fontWeight: 'bold',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        fontSize: '14px'
+                    }}>
+                        + Cadastrar Local
+                    </Link>
+                </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {locais.map((local) => (
                         <div key={local.id} style={{ backgroundColor: 'white', padding: '15px', borderRadius: '10px' }}>
