@@ -6,10 +6,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UsuarioRepository extends JpaRepository<UsuarioRegistrado, Integer> {
 
     boolean existsByEmail(String email);
+
+    Optional <UsuarioRegistrado> findByEmail(String email);
 
     // usuários que confirmaram presença em um evento (sentido inverso da inscricao)
     @Query("select u from UsuarioRegistrado u join u.eventosConfirmados e where e.eventoId = :eventoId")
