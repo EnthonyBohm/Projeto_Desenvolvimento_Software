@@ -44,7 +44,7 @@ public class ArtistaService {
         );
     }
 
-//========================= GET ========================
+    //========================= GET ========================
     @Transactional(readOnly = true)
     public List<ArtistaDTO> listarTodos() {
         return artistaRepository.findAll()
@@ -59,7 +59,7 @@ public class ArtistaService {
                 .map(this::converterParaDTO);
     }
 
-//========================= POST ========================
+    //========================= POST ========================
     @Transactional
     public ArtistaDTO cadastrar(ArtistaCadastroDTO dto) {
 
@@ -91,12 +91,38 @@ public class ArtistaService {
         return converterParaDTO(artistaSalvo);
     }
 
-//========================= DELETE ========================
+    //========================= PUT ========================
+    @Transactional
+    public ArtistaDTO atualizar(Integer id, ArtistaCadastroDTO dto) {
+
+        Artista artista = artistaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
+
+        UsuarioRegistrado usuario = artista.getUsuario();
+
+        if (!dto.email().equals(usuario.getEmail()) && usuarioRepository.existsByEmail(dto.email())) {
+            throw new EmailJaCadastradoException(
+                    "Esse email já existe"
+            );
+        }
+
+        usuario.setEmail(dto.email());
+        usuario.setNome(dto.nome_artistico());
+        usuarioRepository.save(usuario);
+
+        artista.setTipo_arte(dto.tipo_arte());
+        artista.setSub_genero(dto.sub_genero());
+        artista.setDescricao(dto.descricao());
+
+        return converterParaDTO(artistaRepository.save(artista));
+    }
+
+    //========================= DELETE ========================
     @Transactional
     public void excluir (Integer id)
     {
-       Artista artista = artistaRepository.findById(id)
-               .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
+        Artista artista = artistaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
         artistaRepository.delete(artista);
     }
 }

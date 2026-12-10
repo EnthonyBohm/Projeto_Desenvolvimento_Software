@@ -36,7 +36,7 @@ public class LocalService {
         return localRepository.findById(id);
     }
 
-//===========================       POST       ========================
+    //===========================       POST       ========================
     @Transactional
     public Local cadastrar (LocalCadastroDTO dto)
     {
@@ -72,7 +72,42 @@ public class LocalService {
     }
 
 
-//========================= DELETE ========================
+    //========================= PUT ========================
+    @Transactional
+    public Local atualizar (Integer id, LocalCadastroDTO dto)
+    {
+        Local local = localRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Local não encontrado"));
+
+        boolean enderecoMudou = !dto.endereco().equals(local.getEndereco());
+
+        local.setNome(dto.nome());
+        local.setEndereco(dto.endereco());
+        local.setCapacidade(dto.capacidade());
+
+        if (enderecoMudou)
+        {
+            local.setLatitude(null);
+            local.setLongitude(null);
+
+            try {
+                Optional<GeocodingService.Coordinates> coordenadas =
+                        geocodingService.buscarCoordenadas(dto.endereco());
+
+                coordenadas.ifPresent(coord -> {
+                    local.setLatitude(coord.latitude());
+                    local.setLongitude(coord.longitude());
+                });
+
+            } catch (RestClientException e) {
+                System.err.println("Erro ao buscar coordenadas: " + e.getMessage());
+            }
+        }
+
+        return localRepository.save(local);
+    }
+
+    //========================= DELETE ========================
     @Transactional
     public void excluir (Integer id)
     {

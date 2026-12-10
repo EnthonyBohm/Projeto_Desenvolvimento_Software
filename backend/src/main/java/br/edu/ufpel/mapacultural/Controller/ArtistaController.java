@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,7 +33,7 @@ public class ArtistaController {
     }
 
 
-//=======================    GET     ========================
+    //=======================    GET     ========================
     @GetMapping
     public List<ArtistaDTO> listarTodos() { return service.listarTodos(); }
 
@@ -44,7 +45,7 @@ public class ArtistaController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-//========================   POST   ========================
+    //========================   POST   ========================
     @PostMapping
     public ResponseEntity<ArtistaDTO> cadastrar (@Valid @RequestBody ArtistaCadastroDTO dto)
     {
@@ -53,11 +54,18 @@ public class ArtistaController {
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-.buildAndExpand(artista.artista_id())                .toUri();
+                .buildAndExpand(artista.artista_id())                .toUri();
         return ResponseEntity.created(location).body(artista);
     }
 
-//========================   DELETE   ========================
+    //========================   PUT   ========================
+    @PutMapping("/{id}")
+    public ResponseEntity<ArtistaDTO> atualizar(@PathVariable("id") Integer id, @Valid @RequestBody ArtistaCadastroDTO dto)
+    {
+        return ResponseEntity.ok(service.atualizar(id, dto));
+    }
+
+    //========================   DELETE   ========================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable("id") Integer id)
     {
