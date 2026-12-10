@@ -10,24 +10,6 @@ function formatarData(data) {
     return data ? new Date(`${data}T00:00:00`).toLocaleDateString('pt-BR') : 'Não informada';
 }
  
-// Ajusta o zoom do mapa para que TODOS os marcadores fiquem visíveis.
-// Sem isso o mapa fica preso em Pelotas (zoom 13) e um local geocodificado
-// em outra cidade fica fora da tela.
-function AjustarZoom({ posicoes }) {
-    const map = useMap();
- 
-    useEffect(() => {
-        if (posicoes.length === 0) return;
- 
-        if (posicoes.length === 1) {
-            map.setView(posicoes[0], 15);
-        } else {
-            map.fitBounds(posicoes, { padding: [40, 40] });
-        }
-    }, [map, posicoes]);
- 
-    return null;
-}
  
 function MapaCultural() {
     const [eventos, setEventos] = useState([]);
@@ -103,13 +85,18 @@ function MapaCultural() {
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
  
-                    <AjustarZoom posicoes={posicoes} />
  
                     {grupos.map((grupo) => (
                         <Marker key={grupo.chave} position={grupo.posicao}>
                             <Popup>
                                 <div style={{ minWidth: '200px' }}>
-                                    <strong>{[...grupo.locais].join(' / ')}</strong>
+                                    <Link to={`/locais/${grupo.eventos[0].local_id}`} style={{
+                                                color: '#1F3318',
+                                                fontWeight: 'bold',
+                                                textDecoration: 'none'
+                                            }}>
+                                    {[...grupo.locais].join(' / ')}
+                                    </Link>
                                     <p style={{ margin: '4px 0 8px', color: '#555' }}>
                                         {grupo.eventos[0].local_endereco || 'Endereço não informado'}
                                     </p>

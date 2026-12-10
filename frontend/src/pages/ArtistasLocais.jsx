@@ -20,18 +20,19 @@ function ArtistasLocais() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '25px' }}>
             {/* Coluna de Artistas */}
             <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <h2 style={{ margin: 0 }}>Artistas Cadastrados</h2>
-                    <Link to="/cadastro-artista" style={{
-                        display: 'inline-block',
-                        backgroundColor: '#8F9C3B',
-                        color: 'white',
-                        textDecoration: 'none',
-                        fontWeight: 'bold',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        fontSize: '14px'
-                    }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <h2>Artistas Cadastrados</h2>
+                    <Link
+                        to="/cadastro-artista"
+                        style={{
+                            backgroundColor: '#8F9C3B',
+                            color: 'white',
+                            textDecoration: 'none',
+                            padding: '8px 14px',
+                            borderRadius: '6px',
+                            fontWeight: 'bold'
+                        }}
+                    >
                         + Cadastrar Artista
                     </Link>
                 </div>
@@ -63,18 +64,19 @@ function ArtistasLocais() {
 
             {/* Coluna de Locais */}
             <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <h2 style={{ margin: 0 }}>Locais Culturais</h2>
-                    <Link to="/cadastro-local" style={{
-                        display: 'inline-block',
-                        backgroundColor: '#8F9C3B',
-                        color: 'white',
-                        textDecoration: 'none',
-                        fontWeight: 'bold',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        fontSize: '14px'
-                    }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <h2>Locais Culturais</h2>
+                    <Link
+                        to="/cadastro-local"
+                        style={{
+                            backgroundColor: '#8F9C3B',
+                            color: 'white',
+                            textDecoration: 'none',
+                            padding: '8px 14px',
+                            borderRadius: '6px',
+                            fontWeight: 'bold'
+                        }}
+                    >
                         + Cadastrar Local
                     </Link>
                 </div>
