@@ -27,7 +27,7 @@ public class LocalController {
         this.eventoService = eventoService;
     }
 
-//===========================       GET       ========================
+    //===========================       GET       ========================
     @GetMapping
     public List<Local> listarTodos() {
         return service.listarTodos();
@@ -51,7 +51,7 @@ public class LocalController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-//===========================       POST       ========================
+    //===========================       POST       ========================
     @PostMapping
     public ResponseEntity<Local> cadastrar (@Valid @RequestBody LocalCadastroDTO dto)
     {
@@ -65,7 +65,14 @@ public class LocalController {
         return ResponseEntity.created(location).body(local);
     }
 
-//========================= DELETE ========================================
+    //===========================       PUT       ========================
+    @PutMapping("/{id}")
+    public ResponseEntity<Local> atualizar (@PathVariable("id") Integer id, @Valid @RequestBody LocalCadastroDTO dto)
+    {
+        return ResponseEntity.ok(service.atualizar(id, dto));
+    }
+
+    //========================= DELETE ========================================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir (@PathVariable("id") Integer id)
     {
