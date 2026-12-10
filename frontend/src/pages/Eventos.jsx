@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { obterSessao } from '../services/auth';
 
@@ -124,7 +124,7 @@ function Eventos() {
     const eventosFiltrados = filtroStatus === 'todos'
 
         ? eventosComId
-        : eventosComId.filter((e) => (e.statusEvento || 'ativo') === filtroStatus);
+        : eventosComId.filter((e) => (e.status_evento || 'ativo') === filtroStatus);
 
     if (carregando) {
         return <p>A carregar eventos...</p>;
@@ -171,7 +171,7 @@ function Eventos() {
                         >
                             <div>
                                 <h3 style={{ margin: '0 0 6px 0' }}>
-                                    <Link to={`/eventos/${evId}`} style={{ color: '#1F3318' }}>{evento.nome}</Link>
+                                    <Link to={`/eventos/${evento._evId}`} style={{ color: '#1F3318' }}>{evento.nome}</Link>
                                 </h3>
                                 <p style={{ margin: '0 0 6px 0' }}>{evento.descricao}</p>
                                 <small style={{ color: '#555' }}>
