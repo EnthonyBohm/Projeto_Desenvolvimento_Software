@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 
 function Eventos() {
@@ -83,7 +84,7 @@ function Eventos() {
 
     const eventosFiltrados = filtroStatus === 'todos'
         ? eventos
-        : eventos.filter((e) => (e.statusEvento || 'ativo') === filtroStatus);
+        : eventos.filter((e) => (e.status_evento || 'ativo') === filtroStatus);
 
     if (carregando) {
         return <p>A carregar eventos...</p>;
@@ -150,10 +151,12 @@ function Eventos() {
                             }}
                         >
                             <div>
-                                <h3 style={{ margin: '0 0 6px 0', color: '#1F3318' }}>{evento.nome}</h3>
+                                <h3 style={{ margin: '0 0 6px 0' }}>
+                                    <Link to={`/eventos/${evId}`} style={{ color: '#1F3318' }}>{evento.nome}</Link>
+                                </h3>
                                 <p style={{ margin: '0 0 6px 0' }}>{evento.descricao}</p>
                                 <small style={{ color: '#555' }}>
-                                    Data: {evento.dataEvento || 'Não informada'} • Estado: <strong>{evento.statusEvento || 'ativo'}</strong>
+                                    Data: {evento.data_evento || 'Não informada'} • Estado: <strong>{evento.status_evento || 'ativo'}</strong>
                                 </small>
                             </div>
 
