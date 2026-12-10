@@ -171,7 +171,7 @@ function Eventos() {
                                 <h3 style={{ margin: '0 0 6px 0', color: '#1F3318' }}>{evento.nome}</h3>
                                 <p style={{ margin: '0 0 6px 0' }}>{evento.descricao}</p>
                                 <small style={{ color: '#555' }}>
-                                    Data: {evento.dataEvento || 'Não informada'} • Estado: <strong>{evento.statusEvento || 'ativo'}</strong>
+                                    Data: {evento.data_evento || 'Não informada'} • Estado: <strong>{evento.status_evento || 'ativo'}</strong>
                                 </small>
                             </div>
 
