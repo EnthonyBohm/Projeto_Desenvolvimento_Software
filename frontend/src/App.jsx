@@ -16,8 +16,6 @@ function App() {
                 <Link to="/Eventos" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Eventos</Link>
                 <Link to="/artistas-locais" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Artistas & Locais</Link>
                 <Link to="/cadastro" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Novo Registro</Link>
-                <Link to="/cadastro-artista"style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Cadastrar Artista</Link>
-                <Link to="/cadastro-local" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Cadastrar Local</Link>
             </nav>
 
             {/* Gestor de Páginas */}
