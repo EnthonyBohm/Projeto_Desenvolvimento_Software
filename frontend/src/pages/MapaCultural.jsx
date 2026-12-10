@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 
 function MapaCultural() {
@@ -74,6 +75,10 @@ function MapaCultural() {
                                     <strong>Endereço:</strong>{' '}
                                     {evento.local_endereco || 'Não informado'}
                                     </p>
+
+                                    <Link to={`/eventos/${evento.id}`} style={{ fontWeight: 'bold' }}>
+                                        Ver detalhes do evento →
+                                    </Link>
                                 </div>
                             </Popup>
                         </Marker>
