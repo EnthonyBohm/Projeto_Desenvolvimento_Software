@@ -128,6 +128,21 @@ function EventoDetalhe() {
         }
     };
  
+    const remover = async () => {
+        if (!window.confirm('Remover este evento? As presenças confirmadas e os artistas vinculados a ele também serão apagados.')) return;
+ 
+        try {
+            await api.delete(`/eventos/${id}`);
+            navigate('/Eventos');
+        } catch (error) {
+            console.error('Erro ao remover:', error.response || error);
+            const status = error.response?.status;
+            if (status === 403) alert('Apenas organizadores podem remover eventos.');
+            else if (status === 401) { alert('A sua sessão expirou. Inicie sessão novamente.'); navigate('/login'); }
+            else alert(error.response?.data?.erro || 'Não foi possível remover.');
+        }
+    };
+ 
     const vincularArtista = async () => {
         if (!artistaSelecionado) return;
  
@@ -184,6 +199,24 @@ function EventoDetalhe() {
     return (
         <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <Link to="/Eventos" style={{ color: '#1F3318', fontWeight: 'bold', textDecoration: 'none' }}>← Voltar para Eventos</Link>
+ 
+            {/* Ações do organizador */}
+            {ehOrganizador && (
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                    <Link
+                        to={`/eventos/${id}/editar`}
+                        style={{ backgroundColor: '#1F3318', color: 'white', textDecoration: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold' }}
+                    >
+                        Editar Evento
+                    </Link>
+                    <button
+                        onClick={remover}
+                        style={{ backgroundColor: '#d9534f', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                    >
+                        Remover Evento
+                    </button>
+                </div>
+            )}
  
             {/* Cabeçalho do evento */}
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>

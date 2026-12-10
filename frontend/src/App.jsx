@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { api } from './services/api'
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import Eventos from './pages/Eventos';
 import './App.css';
@@ -13,6 +12,9 @@ import CadastroUsuario from './pages/CadastroUsuario';
 import EventoDetalhe from './pages/EventoDetalhe';
 import LocalDetalhe from './pages/LocalDetalhe';
 import ArtistaDetalhe from './pages/ArtistaDetalhe';
+import EditarArtista from './pages/EditarArtista';
+import EditarLocal from './pages/EditarLocal';
+import EditarEvento from './pages/EditarEvento';
 import { obterSessao, limparSessao } from './services/auth';
  
 function formatarPerfil(roles = []) {
@@ -30,29 +32,18 @@ function RotaOrganizador({ sessao, children }) {
  
 function App() {
     const [sessao, setSessao] = useState(() => obterSessao());
-    const [nomeUsuario, setNomeUsuario] = useState('');
-    
+ 
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
         window.addEventListener('auth-change', atualizarSessao);
         window.addEventListener('storage', atualizarSessao);
-        
+ 
         return () => {
             window.removeEventListener('auth-change', atualizarSessao);
             window.removeEventListener('storage', atualizarSessao);
         };
     }, []);
-
-    useEffect(() => {
-        if (!sessao?.userId) {
-            setNomeUsuario('');
-            return;
-        }
-        api.get(`/usuarios/${sessao.userId}`)
-            .then((res) => setNomeUsuario(res.data.nome))
-            .catch(() => setNomeUsuario(''));
-        }, [sessao?.userId]);
-    
+ 
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
  
     return (
@@ -85,10 +76,7 @@ function App() {
                     {sessao ? (
                         <>
                             <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
-                                Olá {formatarPerfil(sessao.roles)} {nomeUsuario}
-                            </span>
-                            <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
-                                
+                                {formatarPerfil(sessao.roles)} #{sessao.userId}
                             </span>
                             <button
                                 onClick={limparSessao}
@@ -145,6 +133,11 @@ function App() {
                     {/* Novo evento: aberto a partir da página do local (só organizador) */}
                     <Route path="/locais/:id/novo-evento" element={<NovoRegistro />} />
                     <Route path="/artistas/:id" element={<ArtistaDetalhe />} />
+ 
+                    {/* Edição: só organizador */}
+                    <Route path="/eventos/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarEvento /></RotaOrganizador>} />
+                    <Route path="/locais/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarLocal /></RotaOrganizador>} />
+                    <Route path="/artistas/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarArtista /></RotaOrganizador>} />
                 </Routes>
             </div>
         </BrowserRouter>

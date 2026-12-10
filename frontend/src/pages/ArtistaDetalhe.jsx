@@ -65,6 +65,8 @@ function ArtistaDetalhe() {
     const [carregando, setCarregando] = useState(true);
     const [naoEncontrado, setNaoEncontrado] = useState(false);
  
+    const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
+ 
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
         window.addEventListener('auth-change', atualizarSessao);
@@ -146,6 +148,21 @@ function ArtistaDetalhe() {
         }
     };
  
+    const remover = async () => {
+        if (!window.confirm('Remover este artista? A conta de usuário dele também será apagada, junto com todas as suas ligações.')) return;
+ 
+        try {
+            await api.delete(`/artistas/${id}`);
+            navigate('/artistas-locais');
+        } catch (error) {
+            console.error('Erro ao remover:', error.response || error);
+            const status = error.response?.status;
+            if (status === 403) alert('Apenas organizadores podem remover artistas.');
+            else if (status === 401) { alert('A sua sessão expirou. Inicie sessão novamente.'); navigate('/login'); }
+            else alert(error.response?.data?.erro || 'Não foi possível remover.');
+        }
+    };
+ 
     if (carregando) {
         return <p>A carregar artista...</p>;
     }
@@ -162,6 +179,24 @@ function ArtistaDetalhe() {
     return (
         <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <Link to="/artistas-locais" style={{ color: '#1F3318', fontWeight: 'bold', textDecoration: 'none' }}>← Voltar para Artistas & Locais</Link>
+ 
+            {/* Ações do organizador */}
+            {ehOrganizador && (
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                    <Link
+                        to={`/artistas/${id}/editar`}
+                        style={{ backgroundColor: '#1F3318', color: 'white', textDecoration: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold' }}
+                    >
+                        Editar Artista
+                    </Link>
+                    <button
+                        onClick={remover}
+                        style={{ backgroundColor: '#d9534f', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                    >
+                        Remover Artista
+                    </button>
+                </div>
+            )}
  
             {/* Dados do artista */}
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>

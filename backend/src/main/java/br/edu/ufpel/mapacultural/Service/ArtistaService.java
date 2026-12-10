@@ -5,6 +5,7 @@ import br.edu.ufpel.mapacultural.Model.Artista;
 import br.edu.ufpel.mapacultural.Model.UsuarioRegistrado;
 import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
 import br.edu.ufpel.mapacultural.Repository.UsuarioRepository;
+import br.edu.ufpel.mapacultural.dto.ArtistaAtualizacaoDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import org.springframework.http.HttpStatus;
@@ -90,10 +91,16 @@ public class ArtistaService {
 
     //========================= PUT ========================
     @Transactional
-    public ArtistaDTO atualizar(ArtistaCadastroDTO dto) {
+    public ArtistaDTO atualizar(Integer id, ArtistaAtualizacaoDTO dto) {
 
-        Artista artista = artistaRepository.findById(dto.usuario_id())
+        Artista artista = artistaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
+
+        UsuarioRegistrado usuario = artista.getUsuario();
+
+        usuario.setNome(dto.nome());
+        usuario.setSobrenome(dto.sobrenome());
+        usuarioRepository.save(usuario);
 
         artista.setTipo_arte(dto.tipo_arte());
         artista.setSub_genero(dto.sub_genero());
