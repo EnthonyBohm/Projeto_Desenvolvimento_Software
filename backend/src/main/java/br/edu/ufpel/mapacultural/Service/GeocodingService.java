@@ -1,11 +1,12 @@
 
 package br.edu.ufpel.mapacultural.Service;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
-import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Service
 public class GeocodingService {
@@ -20,10 +21,13 @@ public class GeocodingService {
     }
 
     public Optional<Coordinates> buscarCoordenadas(String endereco) {
+
+        String enderecoParaPesquisa = endereco.trim() + ", RS, Brasil";
+
         GeocodingResult[] resultados = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/search")
-                        .queryParam("q", endereco)
+                        .queryParam("q", enderecoParaPesquisa)
                         .queryParam("format", "jsonv2")
                         .queryParam("limit", 1)
                         .queryParam("countrycodes", "br")

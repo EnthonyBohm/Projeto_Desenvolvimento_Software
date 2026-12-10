@@ -5,6 +5,7 @@ import MapaCultural from './pages/MapaCultural';
 import NovoRegistro from './pages/NovoRegistro';
 import ArtistasLocais from './pages/ArtistasLocais';
 import NovoArtista from './pages/NovoArtista';
+import NovoLocal from './pages/NovoLocal';
 
 function App() {
     return (
@@ -16,6 +17,7 @@ function App() {
                 <Link to="/artistas-locais" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Artistas & Locais</Link>
                 <Link to="/cadastro" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Novo Registro</Link>
                 <Link to="/cadastro-artista"style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Cadastrar Artista</Link>
+                <Link to="/cadastro-local" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Cadastrar Local</Link>
             </nav>
 
             {/* Gestor de Páginas */}
@@ -26,6 +28,7 @@ function App() {
                     <Route path="/artistas-locais" element={<ArtistasLocais />} />
                     <Route path="/cadastro" element={<NovoRegistro />} />
                     <Route path="/cadastro-artista" element={<NovoArtista />} />
+                    <Route path="/cadastro-local" element={<NovoLocal />} />
                 </Routes>
             </div>
         </BrowserRouter>

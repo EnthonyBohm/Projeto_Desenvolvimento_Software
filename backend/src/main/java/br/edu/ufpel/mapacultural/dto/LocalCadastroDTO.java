@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record LocalCadastroDTO(
-        @NotBlank(message = "Nome do local não pode ser vázio")
+        @NotBlank(message = "Nome do local não pode ser vazio")
         @Size(max = 100)
         String              nome,
 
-        @NotBlank(message = "Endereco não pode ser vázio")
+        @NotBlank(message = "Endereco não pode ser vazio")
         @Size(max = 255)
         String              endereco,
 
