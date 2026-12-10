@@ -99,7 +99,7 @@ public class UsuarioVinculoService {
     public List<ArtistaDTO> listarArtistasSeguidos(Integer usuarioId) {
         return buscarUsuario(usuarioId).getArtistasSeguidos()
                 .stream()
-                .map(artistaService::converterParaDTO)
+                .map(artistaService::convertToDTO)
                 .toList();
     }
 

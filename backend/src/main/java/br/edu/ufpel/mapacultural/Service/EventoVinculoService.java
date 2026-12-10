@@ -61,7 +61,7 @@ public class EventoVinculoService {
         buscarEvento(eventoId);
         return artistaRepository.buscarPorEvento(eventoId)
                 .stream()
-                .map(artistaService::converterParaDTO)
+                .map(artistaService::convertToDTO)
                 .toList();
     }
 

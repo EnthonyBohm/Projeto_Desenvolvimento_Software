@@ -1,90 +1,130 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+
+import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { obterSessao } from '../services/auth';
 
 function Eventos() {
     const [eventos, setEventos] = useState([]);
-    const [usuarios, setUsuarios] = useState([]);
-    const [usuarioAtualId, setUsuarioAtualId] = useState(1);
+    const [sessao, setSessao] = useState(() => obterSessao());
     const [meusEventosNomes, setMeusEventosNomes] = useState([]);
     const [filtroStatus, setFiltroStatus] = useState('todos');
     const [carregando, setCarregando] = useState(true);
 
+    const navigate = useNavigate();
+
     const obterId = (obj, indexFallback = 0) =>
-        obj?.id ?? obj?.idPessoa ?? obj?.usuarioId ?? obj?.eventoId ?? (indexFallback + 1);
+        obj?.id ?? obj?.eventoId ?? obj?.idEvento ?? (indexFallback + 1);
 
     useEffect(() => {
-        const iniciar = async () => {
-            try {
-                const [resEventos, resUsuarios] = await Promise.all([
-                    api.get('/eventos'),
-                    api.get('/usuarios').catch(() => ({ data: [] }))
-                ]);
-                setEventos(resEventos.data);
-                setUsuarios(resUsuarios.data);
+        const atualizarSessao = () => setSessao(obterSessao());
+        window.addEventListener('auth-change', atualizarSessao);
+        window.addEventListener('storage', atualizarSessao);
 
-                if (resUsuarios.data.length > 0) {
-                    setUsuarioAtualId(obterId(resUsuarios.data[0], 0));
-                }
-            } catch (error) {
-                console.error('Erro ao carregar dados iniciais:', error);
-            } finally {
-                setCarregando(false);
-            }
+        return () => {
+            window.removeEventListener('auth-change', atualizarSessao);
+            window.removeEventListener('storage', atualizarSessao);
         };
-        iniciar();
     }, []);
 
     useEffect(() => {
-        if (!usuarioAtualId) return;
-        api.get(`/usuarios/${usuarioAtualId}/eventos`)
+        api.get('/eventos')
+            .then((res) => setEventos(res.data))
+            .catch((error) => console.error('Erro ao carregar eventos:', error))
+            .finally(() => setCarregando(false));
+    }, []);
+
+    useEffect(() => {
+        if (!sessao?.userId) {
+            setMeusEventosNomes([]);
+            return;
+        }
+
+        api.get(`/usuarios/${sessao.userId}/eventos`)
             .then((res) => {
-                // Guarda o nome dos eventos em que o utilizador já está inscrito
                 setMeusEventosNomes(res.data.map((ev) => ev.nome));
             })
             .catch((err) => {
                 console.error('Erro ao procurar presenças do utilizador:', err);
                 setMeusEventosNomes([]);
             });
-    }, [usuarioAtualId]);
+    }, [sessao?.userId]);
 
     const alternarPresenca = async (evento, evId) => {
+        if (!sessao?.userId) {
+            alert('Precisa de iniciar sessão para confirmar presença num evento.');
+            navigate('/login');
+            return;
+        }
+
         const jaConfirmado = meusEventosNomes.includes(evento.nome);
         try {
             if (jaConfirmado) {
-                await api.delete(`/usuarios/${usuarioAtualId}/eventos/${evId}`);
+                await api.delete(`/usuarios/${sessao.userId}/eventos/${evId}`);
                 setMeusEventosNomes(meusEventosNomes.filter((nome) => nome !== evento.nome));
             } else {
-                await api.post(`/usuarios/${usuarioAtualId}/eventos/${evId}`);
+                await api.post(`/usuarios/${sessao.userId}/eventos/${evId}`);
                 setMeusEventosNomes([...meusEventosNomes, evento.nome]);
             }
         } catch (error) {
-            // Se retornar 409 (Conflict), o utilizador já estava confirmado na base de dados!
-            if (error.response?.status === 409) {
+            const status = error.response?.status;
+
+            if (status === 409) {
                 if (!meusEventosNomes.includes(evento.nome)) {
                     setMeusEventosNomes([...meusEventosNomes, evento.nome]);
                 }
                 return;
             }
+
+            if (status === 401) {
+                alert('A sua sessão expirou. Inicie sessão novamente.');
+                navigate('/login');
+                return;
+            }
+
             console.error('Erro detalhado ao atualizar presença:', error.response || error);
-            alert(`Não foi possível atualizar a presença (Status: ${error.response?.status || 'Erro'}).`);
+            alert(`Não foi possível atualizar a presença (Status: ${status || 'Erro'}).`);
         }
     };
 
     const excluirEvento = async (id, nomeEvento) => {
+        if (!sessao?.userId) {
+            alert('Precisa de iniciar sessão para excluir um evento.');
+            navigate('/login');
+            return;
+        }
+
         if (!window.confirm('Tem a certeza de que deseja excluir este evento?')) return;
+
         try {
             await api.delete(`/eventos/${id}`);
             setEventos(eventos.filter((evento) => evento.nome !== nomeEvento));
         } catch (error) {
-            console.error('Erro ao excluir evento:', error);
-            alert('Não foi possível excluir o evento.');
+            const status = error.response?.status;
+            console.error('Erro ao excluir evento:', error.response || error);
+
+            if (status === 403) {
+                alert('Apenas organizadores têm permissão para excluir eventos.');
+            } else if (status === 401) {
+                alert('A sua sessão expirou. Inicie sessão novamente.');
+                navigate('/login');
+            } else {
+                alert('Não foi possível excluir o evento.');
+            }
         }
     };
 
+    const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
+
+    const eventosComId = eventos.map((evento, idx) => ({
+        ...evento,
+        _evId: obterId(evento, idx),
+    }));
+
     const eventosFiltrados = filtroStatus === 'todos'
-        ? eventos
-        : eventos.filter((e) => (e.status_evento || 'ativo') === filtroStatus);
+
+        ? eventosComId
+        : eventosComId.filter((e) => (e.statusEvento || 'ativo') === filtroStatus);
 
     if (carregando) {
         return <p>A carregar eventos...</p>;
@@ -96,26 +136,6 @@ function Eventos() {
                 <h2>Eventos Culturais</h2>
 
                 <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
-                    {usuarios.length > 0 && (
-                        <div>
-                            <label style={{ marginRight: '8px', fontWeight: 'bold' }}>Simular Utilizador:</label>
-                            <select
-                                value={usuarioAtualId}
-                                onChange={(e) => setUsuarioAtualId(Number(e.target.value))}
-                                style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #ccc' }}
-                            >
-                                {usuarios.map((u, idx) => {
-                                    const uid = obterId(u, idx);
-                                    return (
-                                        <option key={uid} value={uid}>
-                                            {u.nome} (ID: {uid})
-                                        </option>
-                                    );
-                                })}
-                            </select>
-                        </div>
-                    )}
-
                     <div>
                         <label style={{ marginRight: '8px', fontWeight: 'bold' }}>Filtrar por estado:</label>
                         <select
@@ -133,12 +153,11 @@ function Eventos() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                {eventosFiltrados.map((evento, idx) => {
-                    const evId = obterId(evento, idx);
+                {eventosFiltrados.map((evento) => {
                     const confirmado = meusEventosNomes.includes(evento.nome);
                     return (
                         <div
-                            key={evento.nome || evId}
+                            key={evento.nome || evento._evId}
                             style={{
                                 backgroundColor: 'white',
                                 padding: '18px',
@@ -162,7 +181,7 @@ function Eventos() {
 
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 <button
-                                    onClick={() => alternarPresenca(evento, evId)}
+                                    onClick={() => alternarPresenca(evento, evento._evId)}
                                     style={{
                                         backgroundColor: confirmado ? '#6c757d' : '#8F9C3B',
                                         color: 'white',
@@ -176,20 +195,22 @@ function Eventos() {
                                     {confirmado ? 'Presença Confirmada ✓' : 'Eu Vou'}
                                 </button>
 
-                                <button
-                                    onClick={() => excluirEvento(evId, evento.nome)}
-                                    style={{
-                                        backgroundColor: '#d9534f',
-                                        color: 'white',
-                                        border: 'none',
-                                        padding: '8px 12px',
-                                        borderRadius: '6px',
-                                        cursor: 'pointer',
-                                        fontWeight: 'bold'
-                                    }}
-                                >
-                                    Excluir
-                                </button>
+                                {ehOrganizador && (
+                                    <button
+                                        onClick={() => excluirEvento(evento._evId, evento.nome)}
+                                        style={{
+                                            backgroundColor: '#d9534f',
+                                            color: 'white',
+                                            border: 'none',
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontWeight: 'bold'
+                                        }}
+                                    >
+                                        Excluir
+                                    </button>
+                                )}
                             </div>
                         </div>
                     );

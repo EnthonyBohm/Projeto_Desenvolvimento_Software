@@ -1,26 +1,21 @@
 package br.edu.ufpel.mapacultural.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record ArtistaCadastroDTO(
+        @NotNull(message = "O ID do usuário é obrigatório")
+        @Positive(message = "O ID deve ser positivo")
+        Integer         usuario_id,
 
-        @NotBlank(message = "O nome artístico é obrigatório")
-        @Size(max = 100)
-        String nome_artistico,
+        @NotNull(message = "O Tipo de arte deve ser informado")
+        @Size(max = 32, message = "Limite de 32 Caracteres")
+        String          tipo_arte,
 
-        @NotBlank(message = "O email é obrigatório")
-        @Email(message = "Email inválido")
-        @Size(max = 255)
-        String email,
+        @Size(max = 64, message = "Limite de 64 Caracteres")
+        String          sub_genero,
 
-        @NotBlank(message = "O tipo de arte deve ser informado")
-        @Size(max = 32)
-        String tipo_arte,
-
-        @Size(max = 64)
-        String sub_genero,
-
-        String descricao
-) {}
+        String          descricao
+) {
+}
