@@ -4,7 +4,6 @@ import Eventos from './pages/Eventos';
 import './App.css';
 import MapaCultural from './pages/MapaCultural';
 import NovoRegistro from './pages/NovoRegistro';
-import EventoDetalhe from './pages/EventoDetalhe';
 import NovoArtista from './pages/NovoArtista';
 import NovoLocal from './pages/NovoLocal';
 import Login from './pages/Login';
