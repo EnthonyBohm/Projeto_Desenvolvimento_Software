@@ -15,11 +15,21 @@ function NovoArtista() {
         e.preventDefault();
         setMensagem('Cadastrando artista...');
         setCarregando(true);
+        
+        var idUsuario = -1;
 
         try {
+            const novoUsuario = {
+                nome: nomeArtistico,
+                email: email,
+                senha: "00000000"
+            };
+
+            const respostaUsuario = await api.post('/usuarios', novoUsuario);            
+            idUsuario = respostaUsuario.data?.usuario_id;
+
             const novoArtista = {
-                nome_artistico: nomeArtistico,
-                email,
+                usuario_id: idUsuario,
                 tipo_arte: tipoArte,
                 sub_genero: subGenero || null,
                 descricao: descricao || null
@@ -37,6 +47,10 @@ function NovoArtista() {
 
         } catch (error) {
             console.error('Erro ao cadastrar artista:', error);
+            
+            if (idUsuario!= -1){
+                await api.delete('/usuarios/'+idUsuario);
+            }
 
             if (error.response?.status === 409) {
                 setMensagem('Este e-mail já está cadastrado.');

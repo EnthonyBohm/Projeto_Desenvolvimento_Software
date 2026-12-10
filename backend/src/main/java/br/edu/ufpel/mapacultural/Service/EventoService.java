@@ -52,7 +52,7 @@ public class EventoService {
         );
     }
 
-//======================    GET     ========================
+    //======================    GET     ========================
     @Transactional(readOnly = true)
     public List<EventoDTO> listarTodos()
     {
@@ -82,7 +82,7 @@ public class EventoService {
                 .findByLocalLocalIdAndEventoId(localId, eventoId)
                 .map(this::convertToDTO);
     }
-//======================    POST     ========================
+    //======================    POST     ========================
     @Transactional
     public EventoDTO cadastrar (EventoCadastroDTO dto)
     {
@@ -110,7 +110,7 @@ public class EventoService {
         return convertToDTO(evento_salvo);
     }
 
-//========================= DELETE ========================
+    //========================= DELETE ========================
     @Transactional
     public void excluir (Integer id)
     {
