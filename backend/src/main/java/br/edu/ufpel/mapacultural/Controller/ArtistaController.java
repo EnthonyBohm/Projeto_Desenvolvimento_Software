@@ -49,6 +49,14 @@ public class ArtistaController {
         return ResponseEntity.created(location).body(artista);
     }
 
+    //========================   PUT   ========================
+    @PutMapping("/{id}")
+    public ResponseEntity<ArtistaDTO> atualizar(@PathVariable("id") Integer id, @Valid @RequestBody ArtistaCadastroDTO dto)
+    {
+        return ResponseEntity.ok(service.atualizar(dto));
+    }
+
+
     //========================   DELETE   ========================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable("id") Integer id)

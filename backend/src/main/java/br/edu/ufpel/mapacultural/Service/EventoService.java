@@ -2,6 +2,7 @@ package br.edu.ufpel.mapacultural.Service;
 
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -109,6 +110,41 @@ public class EventoService {
 
         return convertToDTO(evento_salvo);
     }
+
+    //========================= PUT ========================
+    @Transactional
+    public EventoDTO atualizar (Integer id, EventoCadastroDTO dto)
+    {
+        Evento evento = eventoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado"));
+        Local local = localRepository
+                .findById(dto.localId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Local não encontrado"));
+        Organizador organizador = organizadorRepository
+                .findById(dto.organizadorId())
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizador não encontrado"));
+
+        boolean mudouNomeOuLocal = !Objects.equals(evento.getNome(), dto.nome())
+                || !Objects.equals(evento.getLocal().getLocalId(), local.getLocalId());
+
+        if (mudouNomeOuLocal && eventoRepository.existsByNomeAndLocal(dto.nome(), local))
+        {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Evento já existe");
+        }
+
+        evento.setNome(dto.nome());
+        evento.setData_evento(dto.dataEvento());
+        if (dto.statusEvento() != null)
+        {
+            evento.setStatus_evento(dto.statusEvento());
+        }
+        evento.setDescricao(dto.descricao());
+        evento.setLocal(local);
+        evento.setOrganizador(organizador);
+
+        return convertToDTO(eventoRepository.save(evento));
+    }
+
 
     //========================= DELETE ========================
     @Transactional

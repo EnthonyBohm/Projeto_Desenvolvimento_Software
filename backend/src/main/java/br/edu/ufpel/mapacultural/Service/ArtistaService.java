@@ -1,5 +1,6 @@
 package br.edu.ufpel.mapacultural.Service;
 
+import br.edu.ufpel.mapacultural.Config.EmailJaCadastradoException;
 import br.edu.ufpel.mapacultural.Model.Artista;
 import br.edu.ufpel.mapacultural.Model.UsuarioRegistrado;
 import br.edu.ufpel.mapacultural.Repository.ArtistaRepository;
@@ -86,6 +87,46 @@ public class ArtistaService {
 
     }
 
+
+    //========================= PUT ========================
+    @Transactional
+    public ArtistaDTO atualizar(ArtistaCadastroDTO dto) {
+
+        Artista artista = artistaRepository.findById(dto.usuario_id())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
+
+        artista.setTipo_arte(dto.tipo_arte());
+        artista.setSub_genero(dto.sub_genero());
+        artista.setDescricao(dto.descricao());
+
+        return convertToDTO(artistaRepository.save(artista));
+
+//        Artista artista = artistaRepository.findById(id)
+//                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado"));
+//
+//        UsuarioRegistrado usuario = artista.getUsuario();
+//
+//        UsuarioRegistrado usuario = usuarioRepository
+//                .findById(dto.usuario_id())
+//                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+//
+//
+//        if (!dto.email().equals(usuario.getEmail()) && usuarioRepository.existsByEmail(dto.email())) {
+//            throw new EmailJaCadastradoException(
+//                    "Esse email já existe"
+//            );
+//        }
+//
+//        usuario.setEmail(dto.email());
+//        usuario.setNome(dto.nome_artistico());
+//        usuarioRepository.save(usuario);
+//
+//        artista.setTipo_arte(dto.tipo_arte());
+//        artista.setSub_genero(dto.sub_genero());
+//        artista.setDescricao(dto.descricao());
+//
+//        return converterParaDTO(artistaRepository.save(artista));
+    }
 
 
 
