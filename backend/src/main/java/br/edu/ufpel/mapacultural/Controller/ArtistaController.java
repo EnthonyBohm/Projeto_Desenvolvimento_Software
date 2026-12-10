@@ -2,8 +2,10 @@ package br.edu.ufpel.mapacultural.Controller;
 
 
 import br.edu.ufpel.mapacultural.Service.ArtistaService;
+import br.edu.ufpel.mapacultural.Service.EventoService;
 import br.edu.ufpel.mapacultural.dto.ArtistaCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
+import br.edu.ufpel.mapacultural.dto.EventoDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +19,11 @@ import java.util.List;
 public class ArtistaController {
 
     private final ArtistaService service;
+    private final EventoService eventoService;
 
-    public ArtistaController(ArtistaService service) {
+    public ArtistaController(ArtistaService service, EventoService eventoService) {
         this.service = service;
+        this.eventoService = eventoService;
     }
 
 
@@ -33,6 +37,15 @@ public class ArtistaController {
         return service.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/eventos")
+    public ResponseEntity<List<EventoDTO>> listarEventos(@PathVariable("id") Integer id)
+    {
+        if (service.buscarPorId(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(eventoService.listarPorArtista(id));
     }
 
     //========================   POST   ========================

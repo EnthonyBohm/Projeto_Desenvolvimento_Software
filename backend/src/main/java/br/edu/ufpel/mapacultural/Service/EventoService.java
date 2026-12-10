@@ -69,6 +69,14 @@ public class EventoService {
                 .map(this::convertToDTO);
     }
     @Transactional(readOnly = true)
+    public List<EventoDTO> listarPorArtista(Integer artistaId)
+    {
+        return eventoRepository.buscarPorArtista(artistaId)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+    @Transactional(readOnly = true)
     public List<EventoDTO> listarPorLocal(Integer localId)
     {
         return eventoRepository.findByLocalLocalId(localId)
