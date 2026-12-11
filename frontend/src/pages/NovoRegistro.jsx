@@ -61,12 +61,12 @@ function NovoRegisto() {
             };
 
             const resposta = await api.post('/eventos', novoEvento);
-            setMensagem('Registo criado com sucesso!');
+            setMensagem('Registro criado com sucesso!');
 
             // Volta para a página do evento recém-criado
             setTimeout(() => navigate(`/eventos/${resposta.data.id}`), 1000);
         } catch (error) {
-            console.error('Erro ao criar registo:', error.response || error);
+            console.error('Erro ao criar registro:', error.response || error);
             const status = error.response?.status;
             const data = error.response?.data;
 
@@ -80,9 +80,9 @@ function NovoRegisto() {
             } else if (data && typeof data === 'object' && !data.erro) {
                 // Erros de validação (@Valid), ex.: data no passado
                 const primeiraMsg = Object.values(data).find((v) => typeof v === 'string');
-                setMensagem(primeiraMsg || 'Erro ao criar registo. Verifique os dados preenchidos.');
+                setMensagem(primeiraMsg || 'Erro ao criar registro. Verifique os dados preenchidos.');
             } else {
-                setMensagem(data?.erro || 'Erro ao criar registo. Verifique os dados preenchidos.');
+                setMensagem(data?.erro || 'Erro ao criar registro. Verifique os dados preenchidos.');
             }
         } finally {
             setEnviando(false);

@@ -20,7 +20,6 @@ import EditarArtista from './pages/EditarArtista';
 import EditarLocal from './pages/EditarLocal';
 import EditarEvento from './pages/EditarEvento';
 import { obterSessao, limparSessao } from './services/auth';
-//import { obterSessao, limparSessao, salvarSessao } from './services/auth';
 
 function formatarPerfil(roles = []) {
     if (roles.includes('ROLE_ORGANIZADOR')) return 'Organizador';
@@ -36,9 +35,7 @@ function RotaOrganizador({ sessao, children }) {
 function App() {
     const [sessao, setSessao] = useState(() => obterSessao());
     const [nomeUsuario, setNomeUsuario] = useState('');
-    // Estados da funcionalidade de tornar-se organizador
-    //const [carregandoPromocao, setCarregandoPromocao] = useState(false);
-    //const [mensagemPromocao, setMensagemPromocao] = useState('');
+    const [promovendo, setPromovendo] = useState(false);
 
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
@@ -62,39 +59,23 @@ function App() {
 
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
 
-    /*
-    * Funcionalidade: tornar usuário registrado em organizador.
-    *
-    * DESCOMENTAR quando o backend implementar:
-    * POST /usuarios/me/organizador
-    *
-    * O backend deverá identificar o usuário pelo JWT e retornar
-    * um novo LoginRespostaDTO com ROLE_ORGANIZADOR.
-    */
-
-    /*
+    // O token atual não ganha a nova role, por isso é preciso entrar novamente.
     const tornarOrganizador = async () => {
+        setPromovendo(true);
         try {
-            setCarregandoPromocao(true);
-            setMensagemPromocao('');
-
-            const response = await api.post('/usuarios/me/organizador');
-
-            // Atualiza o token e as permissões da sessão.
-            salvarSessao(response.data);
-
-            setMensagemPromocao('Agora você é um organizador!');
+            await api.post('/organizadores', { usuario_id: sessao.userId });
         } catch (error) {
-            const mensagem =
-                error.response?.data?.message ||
-                'Não foi possível realizar a operação.';
-
-            setMensagemPromocao(mensagem);
-        } finally {
-            setCarregandoPromocao(false);
+            // 409: já é organizador, só falta um token novo
+            if (error.response?.status !== 409) {
+                alert(error.response?.data?.erro || 'Não foi possível tornar-se organizador.');
+                setPromovendo(false);
+                return;
+            }
         }
+        alert('Agora você é Organizador! Entre novamente para continuar.');
+        limparSessao();
+        window.location.assign('/login');
     };
-    */
 
     return (
         <BrowserRouter>
@@ -144,15 +125,11 @@ function App() {
                                 Olá {formatarPerfil(sessao.roles)} {nomeUsuario}
                             </span>
 
-                            {/*!ehOrganizador && (
+                            {!ehOrganizador && (
                                 <button
-                                    
-                                    //DESCOMENTAR quando o backend estiver pronto:
-
                                     onClick={tornarOrganizador}
-                                    disabled={carregandoPromocao}
-                                    
-
+                                    disabled={promovendo}
+                                    title="Tornar-se Organizador"
                                     style={{
                                         backgroundColor: '#D9E2A3',
                                         color: '#1F3318',
@@ -163,14 +140,9 @@ function App() {
                                         fontWeight: 'bold',
                                     }}
                                 >
-                                    {/* DESCOMENTAR quando o backend estiver pronto:
-                                        {carregandoPromocao ? 'Processando...' : 'Tornar-se organizador'}
-                                    }
-
-                                    {/* Temporariamente, o botão fica apenas como demonstração.}
-                                    Tornar-se organizador
+                                    ⬆️Org.
                                 </button>
-                            )*/}
+                            )}
 
                             <button
                                 onClick={limparSessao}
@@ -230,7 +202,7 @@ function App() {
                     <Route path="/eventos/:id" element={<EventoDetalhe />} />
                     <Route path="/locais/:id" element={<LocalDetalhe />} />
                     <Route path="/artistas/:id" element={<ArtistaDetalhe />} />
- 
+
                     {/* Edição: só organizador */}
                     <Route path="/eventos/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarEvento /></RotaOrganizador>} />
                     <Route path="/locais/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarLocal /></RotaOrganizador>} />
