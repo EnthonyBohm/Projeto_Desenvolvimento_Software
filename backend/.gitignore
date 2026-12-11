@@ -32,3 +32,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Imagens enviadas pelos usuários
+/uploads/

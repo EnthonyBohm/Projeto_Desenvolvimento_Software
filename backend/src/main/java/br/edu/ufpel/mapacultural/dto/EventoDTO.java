@@ -17,6 +17,7 @@ public record EventoDTO(
         String          local_endereco,
         Integer         local_capacidade,
         Double          local_latitude,
-        Double          local_longitude
+        Double          local_longitude,
+        String          imagem_url
 ) {
 }

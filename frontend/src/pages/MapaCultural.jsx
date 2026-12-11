@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { api } from '../services/api';
 
+const URL_API = 'http://localhost:8080';
+
 // Coordenadas centrais de Pelotas
 const posicaoCentral = [-31.7654, -52.3376];
 
@@ -111,6 +113,7 @@ function MapaCultural() {
                                                 gap: '4px',
                                             }}
                                         >
+                                            {evento.imagem_url && <img src={`${URL_API}${evento.imagem_url}`} alt={`Imagem de ${evento.nome}`} style={{ width: '100%', maxHeight: 110, objectFit: 'cover', borderRadius: 6 }} />}
                                             <strong style={{ color: '#1F3318', fontSize: '13px' }}>{evento.nome}</strong>
                                             <small style={{ color: '#555' }}>Data: {formatarData(evento.data_evento)}</small>
                                             <Link

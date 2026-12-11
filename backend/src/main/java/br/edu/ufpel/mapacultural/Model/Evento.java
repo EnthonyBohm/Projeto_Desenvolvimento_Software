@@ -22,6 +22,9 @@ public class Evento {
     private String              status_evento;
     private String              descricao;
 
+    @Column(name = "imagem_url")
+    private String imagemUrl;
+
     @ManyToOne
     @JoinColumn(name = "local_id")
     private Local local;

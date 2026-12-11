@@ -23,6 +23,9 @@ public class Artista {
     private         String sub_genero;
     private         String descricao;
 
+    @Column(name = "imagem_url")
+    private String imagemUrl;
+
     // tabela participa_evento: eventos de que este artista participa
     @ManyToMany
     @JoinTable(name = "participa_evento",

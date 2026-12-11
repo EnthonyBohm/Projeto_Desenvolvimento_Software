@@ -49,7 +49,8 @@ public class EventoService {
                 evento.getLocal().getEndereco(),
                 evento.getLocal().getCapacidade(),
                 evento.getLocal().getLatitude(),
-                evento.getLocal().getLongitude()
+                evento.getLocal().getLongitude(),
+                evento.getImagemUrl()
         );
     }
 

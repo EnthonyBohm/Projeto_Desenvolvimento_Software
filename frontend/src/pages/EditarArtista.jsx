@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import ImagemUpload from '../components/ImagemUpload';
  
 // Edição de artista: /artistas/:id/editar   (rota protegida com RotaOrganizador no App.jsx)
 //   GET /artistas/{id}  -> preenche o formulário
@@ -19,6 +20,7 @@ function EditarArtista() {
     const [tipoArte, setTipoArte] = useState('');
     const [subGenero, setSubGenero] = useState('');
     const [descricao, setDescricao] = useState('');
+    const [imagemUrl, setImagemUrl] = useState(null);
  
     const [carregando, setCarregando] = useState(true);
     const [naoEncontrado, setNaoEncontrado] = useState(false);
@@ -35,6 +37,7 @@ function EditarArtista() {
                 setTipoArte(a.tipo_arte || '');
                 setSubGenero(a.sub_genero || '');
                 setDescricao(a.descricao || '');
+                setImagemUrl(a.imagem_url || null);
             })
             .catch((err) => {
                 if (err.response?.status === 404) setNaoEncontrado(true);
@@ -90,6 +93,8 @@ function EditarArtista() {
                 </div>
             )}
  
+            <ImagemUpload tipo="artistas" id={id} imagemUrl={imagemUrl} onChange={setImagemUrl} />
+
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <div style={{ flex: 1 }}>

@@ -7,6 +7,7 @@ public record ArtistaDTO(
         String sobrenome,
         String tipo_arte,
         String sub_genero,
-        String descricao
+        String descricao,
+        String imagem_url
 ) {
 }

@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/usuarios").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/artistas", "/locais", "/eventos", "/eventos/*/artistas/*").hasAuthority("ROLE_ORGANIZADOR")
+                        .requestMatchers(HttpMethod.POST, "/artistas", "/locais", "/eventos", "/eventos/*/artistas/*", "/artistas/*/imagem", "/eventos/*/imagem").hasAuthority("ROLE_ORGANIZADOR")
                         .requestMatchers(HttpMethod.PUT, "/artistas/**", "/locais/**", "/eventos/**").hasAuthority("ROLE_ORGANIZADOR")
                         .requestMatchers(HttpMethod.DELETE, "/artistas/**", "/locais/**", "/eventos/**").hasAuthority("ROLE_ORGANIZADOR")
                         .anyRequest().authenticated())

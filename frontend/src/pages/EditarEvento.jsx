@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import ImagemUpload from '../components/ImagemUpload';
  
 // Edição de evento: /eventos/:id/editar   (rota protegida com RotaOrganizador no App.jsx)
 //   GET /eventos/{id}  -> preenche o formulário
@@ -19,6 +20,7 @@ function EditarEvento() {
     const [dataEvento, setDataEvento] = useState('');
     const [statusEvento, setStatusEvento] = useState('ativo');
     const [descricao, setDescricao] = useState('');
+    const [imagemUrl, setImagemUrl] = useState(null);
     const [localId, setLocalId] = useState('');
     const [organizadorId, setOrganizadorId] = useState(null);
     const [locais, setLocais] = useState([]);
@@ -36,6 +38,7 @@ function EditarEvento() {
                 setDataEvento(ev.data_evento || '');
                 setStatusEvento(ev.status_evento || 'ativo');
                 setDescricao(ev.descricao || '');
+                setImagemUrl(ev.imagem_url || null);
                 setLocalId(ev.local_id != null ? String(ev.local_id) : '');
                 setOrganizadorId(ev.organizador_id);
             })
@@ -101,6 +104,8 @@ function EditarEvento() {
                 </div>
             )}
  
+            <ImagemUpload tipo="eventos" id={id} imagemUrl={imagemUrl} onChange={setImagemUrl} />
+
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div>
                     <label style={estiloLabel}>Nome do Evento:</label>

@@ -3,6 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { api } from '../services/api';
 import { obterSessao } from '../services/auth';
+
+const URL_API = 'http://localhost:8080';
  
 // Página de detalhe de um evento: /eventos/:id
 // Endpoints usados (todos os GET são públicos no Spring):
@@ -220,6 +222,7 @@ function EventoDetalhe() {
  
             {/* Cabeçalho do evento */}
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
+                {evento.imagem_url && <img src={`${URL_API}${evento.imagem_url}`} alt={`Imagem de ${evento.nome}`} style={{ display: 'block', width: '100%', maxHeight: 340, objectFit: 'cover', borderRadius: 10, marginBottom: 20 }} />}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '15px', flexWrap: 'wrap' }}>
                     <div>
                         <h2 style={{ margin: '0 0 8px 0', color: '#1F3318' }}>{evento.nome}</h2>
@@ -294,11 +297,27 @@ function EventoDetalhe() {
                                 backgroundColor: '#f6f4ea',
                             }}
                         >
-                            <div>
-                                <Link to={`/artistas/${artista.usuario_id}`} style={{ color: '#1F3318', fontWeight: 'bold' }}>
-                                    {artista.nome} {artista.sobrenome}
-                                </Link>
-                                {artista.tipo_arte && <span style={{ color: '#555' }}> • {artista.tipo_arte}</span>}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                                {artista.imagem_url ? (
+                                    <img
+                                        src={`${URL_API}${artista.imagem_url}`}
+                                        alt={`Foto de perfil de ${artista.nome}`}
+                                        style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                                    />
+                                ) : (
+                                    <div
+                                        aria-label="Artista sem foto"
+                                        style={{ width: 42, height: 42, borderRadius: '50%', backgroundColor: '#e8eadb', color: '#1F3318', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 'bold', flexShrink: 0 }}
+                                    >
+                                        {[artista.nome, artista.sobrenome].filter(Boolean).map((parte) => parte[0]).join('').slice(0, 2).toUpperCase()}
+                                    </div>
+                                )}
+                                <div style={{ minWidth: 0 }}>
+                                    <Link to={`/artistas/${artista.usuario_id}`} style={{ color: '#1F3318', fontWeight: 'bold' }}>
+                                        {artista.nome} {artista.sobrenome}
+                                    </Link>
+                                    {artista.tipo_arte && <span style={{ color: '#555' }}> • {artista.tipo_arte}</span>}
+                                </div>
                             </div>
  
                             {ehOrganizador && (

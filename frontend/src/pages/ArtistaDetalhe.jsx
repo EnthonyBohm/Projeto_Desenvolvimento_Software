@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { obterSessao } from '../services/auth';
+
+const URL_API = 'http://localhost:8080';
  
 // Página de detalhe de um artista: /artistas/:id   (o id é o usuario_id do artista)
 // Endpoints usados:
@@ -200,8 +202,24 @@ function ArtistaDetalhe() {
  
             {/* Dados do artista */}
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '15px', flexWrap: 'wrap' }}>
-                    <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '22px', flexWrap: 'wrap' }}>
+                    {artista.imagem_url ? (
+                        <img
+                            src={`${URL_API}${artista.imagem_url}`}
+                            alt={`Foto de perfil de ${artista.nome}`}
+                            style={{ width: 150, height: 150, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                        />
+                    ) : (
+                        <div
+                            aria-label="Artista sem foto"
+                            style={{ width: 150, height: 150, borderRadius: '50%', backgroundColor: '#e8eadb', color: '#1F3318', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 42, fontWeight: 'bold', flexShrink: 0 }}
+                        >
+                            {[artista.nome, artista.sobrenome].filter(Boolean).map((parte) => parte[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                    )}
+                    <div style={{ flex: 1, minWidth: 220 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '15px', flexWrap: 'wrap' }}>
+                            <div>
                         <h2 style={{ margin: '0 0 6px 0', color: '#1F3318' }}>
                             {[artista.nome, artista.sobrenome].filter(Boolean).join(' ')}
                         </h2>
@@ -236,6 +254,8 @@ function ArtistaDetalhe() {
                     >
                         {seguindo ? 'Seguindo ✓' : 'Seguir Artista'}
                     </button>
+                        </div>
+                    </div>
                 </div>
  
                 {artista.descricao && <p style={{ marginTop: '16px' }}>{artista.descricao}</p>}

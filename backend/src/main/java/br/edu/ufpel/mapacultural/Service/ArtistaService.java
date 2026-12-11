@@ -35,7 +35,8 @@ public class ArtistaService {
                 artista.getUsuario().getSobrenome(),
                 artista.getTipo_arte(),
                 artista.getSub_genero(),
-                artista.getDescricao()
+                artista.getDescricao(),
+                artista.getImagemUrl()
         );
     }
 
@@ -83,7 +84,8 @@ public class ArtistaService {
                 usuario.getSobrenome(),
                 artista_salvo.getTipo_arte(),
                 artista_salvo.getSub_genero(),
-                artista_salvo.getDescricao()
+                artista_salvo.getDescricao(),
+                artista_salvo.getImagemUrl()
         );
 
     }
