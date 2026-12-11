@@ -102,7 +102,10 @@ function LocalDetalhe() {
     };
  
     const remover = async () => {
-        if (!window.confirm('Remover este local? Só é possível se ele não tiver eventos.')) return;
+        const aviso = eventos.length > 0
+            ? `Remover este local? ${eventos.length} evento(s) deste local também serão apagados, junto com as presenças confirmadas e os artistas vinculados.`
+            : 'Remover este local?';
+        if (!window.confirm(aviso)) return;
  
         try {
             await api.delete(`/locais/${id}`);
