@@ -20,6 +20,7 @@ import EditarArtista from './pages/EditarArtista';
 import EditarLocal from './pages/EditarLocal';
 import EditarEvento from './pages/EditarEvento';
 import { obterSessao, limparSessao } from './services/auth';
+//import { obterSessao, limparSessao, salvarSessao } from './services/auth';
 
 function formatarPerfil(roles = []) {
     if (roles.includes('ROLE_ORGANIZADOR')) return 'Organizador';
@@ -35,6 +36,9 @@ function RotaOrganizador({ sessao, children }) {
 function App() {
     const [sessao, setSessao] = useState(() => obterSessao());
     const [nomeUsuario, setNomeUsuario] = useState('');
+    // Estados da funcionalidade de tornar-se organizador
+    //const [carregandoPromocao, setCarregandoPromocao] = useState(false);
+    //const [mensagemPromocao, setMensagemPromocao] = useState('');
 
     useEffect(() => {
         const atualizarSessao = () => setSessao(obterSessao());
@@ -57,6 +61,40 @@ function App() {
     }, [sessao?.userId]);
 
     const ehOrganizador = Boolean(sessao?.roles?.includes('ROLE_ORGANIZADOR'));
+
+    /*
+    * Funcionalidade: tornar usuário registrado em organizador.
+    *
+    * DESCOMENTAR quando o backend implementar:
+    * POST /usuarios/me/organizador
+    *
+    * O backend deverá identificar o usuário pelo JWT e retornar
+    * um novo LoginRespostaDTO com ROLE_ORGANIZADOR.
+    */
+
+    /*
+    const tornarOrganizador = async () => {
+        try {
+            setCarregandoPromocao(true);
+            setMensagemPromocao('');
+
+            const response = await api.post('/usuarios/me/organizador');
+
+            // Atualiza o token e as permissões da sessão.
+            salvarSessao(response.data);
+
+            setMensagemPromocao('Agora você é um organizador!');
+        } catch (error) {
+            const mensagem =
+                error.response?.data?.message ||
+                'Não foi possível realizar a operação.';
+
+            setMensagemPromocao(mensagem);
+        } finally {
+            setCarregandoPromocao(false);
+        }
+    };
+    */
 
     return (
         <BrowserRouter>
@@ -105,6 +143,35 @@ function App() {
                             <span style={{ color: 'white', fontSize: '14px', fontWeight: 'bold' }}>
                                 Olá {formatarPerfil(sessao.roles)} {nomeUsuario}
                             </span>
+
+                            {/*!ehOrganizador && (
+                                <button
+                                    
+                                    //DESCOMENTAR quando o backend estiver pronto:
+
+                                    onClick={tornarOrganizador}
+                                    disabled={carregandoPromocao}
+                                    
+
+                                    style={{
+                                        backgroundColor: '#D9E2A3',
+                                        color: '#1F3318',
+                                        border: 'none',
+                                        padding: '6px 12px',
+                                        borderRadius: '6px',
+                                        cursor: 'pointer',
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    {/* DESCOMENTAR quando o backend estiver pronto:
+                                        {carregandoPromocao ? 'Processando...' : 'Tornar-se organizador'}
+                                    }
+
+                                    {/* Temporariamente, o botão fica apenas como demonstração.}
+                                    Tornar-se organizador
+                                </button>
+                            )*/}
+
                             <button
                                 onClick={limparSessao}
                                 style={{
