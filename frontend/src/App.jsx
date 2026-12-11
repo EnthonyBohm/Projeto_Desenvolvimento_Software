@@ -16,6 +16,9 @@ import ArtistaDetalhe from './pages/ArtistaDetalhe';
 import PresencasConfirmadas from './pages/PresencasConfirmadas';
 import ArtistasSeguidos from './pages/ArtistasSeguidos';
 import LocaisSeguidos from './pages/LocaisSeguidos';
+import EditarArtista from './pages/EditarArtista';
+import EditarLocal from './pages/EditarLocal';
+import EditarEvento from './pages/EditarEvento';
 import { obterSessao, limparSessao } from './services/auth';
 
 function formatarPerfil(roles = []) {
@@ -37,7 +40,6 @@ function App() {
         const atualizarSessao = () => setSessao(obterSessao());
         window.addEventListener('auth-change', atualizarSessao);
         window.addEventListener('storage', atualizarSessao);
-
         return () => {
             window.removeEventListener('auth-change', atualizarSessao);
             window.removeEventListener('storage', atualizarSessao);
@@ -161,6 +163,11 @@ function App() {
                     <Route path="/eventos/:id" element={<EventoDetalhe />} />
                     <Route path="/locais/:id" element={<LocalDetalhe />} />
                     <Route path="/artistas/:id" element={<ArtistaDetalhe />} />
+ 
+                    {/* Edição: só organizador */}
+                    <Route path="/eventos/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarEvento /></RotaOrganizador>} />
+                    <Route path="/locais/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarLocal /></RotaOrganizador>} />
+                    <Route path="/artistas/:id/editar" element={<RotaOrganizador sessao={sessao}><EditarArtista /></RotaOrganizador>} />
                 </Routes>
             </div>
         </BrowserRouter>

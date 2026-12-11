@@ -3,6 +3,7 @@ package br.edu.ufpel.mapacultural.Controller;
 
 import br.edu.ufpel.mapacultural.Service.ArtistaService;
 import br.edu.ufpel.mapacultural.Service.EventoService;
+import br.edu.ufpel.mapacultural.dto.ArtistaAtualizacaoDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaCadastroDTO;
 import br.edu.ufpel.mapacultural.dto.ArtistaDTO;
 import br.edu.ufpel.mapacultural.dto.EventoDTO;
@@ -64,9 +65,9 @@ public class ArtistaController {
 
     //========================   PUT   ========================
     @PutMapping("/{id}")
-    public ResponseEntity<ArtistaDTO> atualizar(@PathVariable("id") Integer id, @Valid @RequestBody ArtistaCadastroDTO dto)
+    public ResponseEntity<ArtistaDTO> atualizar(@PathVariable("id") Integer id, @Valid @RequestBody ArtistaAtualizacaoDTO dto)
     {
-        return ResponseEntity.ok(service.atualizar(dto));
+        return ResponseEntity.ok(service.atualizar(id, dto));
     }
 
 
